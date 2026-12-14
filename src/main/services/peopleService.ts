@@ -6,6 +6,7 @@ import { uuidv7 } from '@shared/uuid'
 import { isoUtc } from '@shared/dates'
 import type { PersonCreateInput, PersonDto, PersonUpdateInput } from '@shared/types'
 import { notFound } from './errors'
+import { avatarSchema, parseStoredAvatar } from '@shared/avatar'
 
 function toDto(row: typeof people.$inferSelect): PersonDto {
   return {
@@ -13,7 +14,8 @@ function toDto(row: typeof people.$inferSelect): PersonDto {
     name: row.name,
     color: row.color,
     role: row.role,
-    sortOrder: row.sortOrder
+    sortOrder: row.sortOrder,
+    avatar: parseStoredAvatar(row.avatar)
   }
 }
 
@@ -35,6 +37,7 @@ export function createPeopleService(db: AppDb) {
       name: input.name,
       color: input.color,
       role: input.role,
+      avatar: input.avatar == null ? null : JSON.stringify(avatarSchema.parse(input.avatar)),
       sortOrder: (maxSort ?? 0) + 1,
       createdAt: isoUtc(DateTime.utc())
     }
@@ -48,6 +51,7 @@ export function createPeopleService(db: AppDb) {
     if (input.color !== undefined) patch.color = input.color
     if (input.role !== undefined) patch.role = input.role
     if (input.sortOrder !== undefined) patch.sortOrder = input.sortOrder
+    if (input.avatar !== undefined) patch.avatar = input.avatar === null ? null : JSON.stringify(avatarSchema.parse(input.avatar))
     const result = db
       .update(people)
       .set(patch)

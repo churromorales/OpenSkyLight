@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import type { AvatarConfig } from '@shared/avatar'
+import { avatarDataUrl } from '@shared/avatarSvg'
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <div className={`rounded-card bg-card p-4 shadow-card ${className}`}>{children}</div>
@@ -59,14 +61,15 @@ export function textOn(hex: string): string {
   return 0.299 * r + 0.587 * g + 0.114 * b > 160 ? '#34302a' : '#ffffff'
 }
 
-export function PersonAvatar({ name, color, size = 'md' }: { name: string; color: string; size?: 'sm' | 'md' }) {
+export function PersonAvatar({ name, color, avatar, size = 'md' }: { name: string; color: string; avatar?: AvatarConfig | null; size?: 'sm' | 'md' }) {
   const cls = size === 'sm' ? 'h-6 w-6 text-[10px]' : 'h-9 w-9 text-sm'
+  const image = avatar ? avatarDataUrl(avatar, color) : null
   return (
     <span
       className={`flex ${cls} shrink-0 items-center justify-center rounded-full font-extrabold`}
       style={{ backgroundColor: color, color: textOn(color) }}
     >
-      {initials(name)}
+      {image ? <img src={image} alt="" aria-hidden="true" data-avatar-character={avatar!.character} className="h-full w-full rounded-full" /> : initials(name)}
     </span>
   )
 }

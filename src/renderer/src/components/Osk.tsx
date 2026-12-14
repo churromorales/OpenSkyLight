@@ -5,6 +5,7 @@ import 'react-simple-keyboard/build/css/index.css'
 
 interface OskTarget {
   id: string
+  inputMode?: 'text' | 'numeric'
   get: () => string
   set: (value: string) => void
 }
@@ -33,12 +34,16 @@ export function OskInput({
   value,
   onChange,
   placeholder,
+  label,
+  inputMode = 'text',
   autoFocus,
   className = ''
 }: {
   value: string
   onChange: (value: string) => void
   placeholder?: string
+  label?: string
+  inputMode?: 'text' | 'numeric'
   autoFocus?: boolean
   className?: string
 }) {
@@ -52,11 +57,13 @@ export function OskInput({
   return (
     <input
       type="text"
+      aria-label={label}
+      inputMode={inputMode}
       value={value}
       placeholder={placeholder}
       autoFocus={autoFocus}
       onFocus={(e) => {
-        open({ id, get: () => valRef.current, set: (v) => cbRef.current(v) })
+        open({ id, inputMode, get: () => valRef.current, set: (v) => cbRef.current(v) })
         e.target.scrollIntoView({ block: 'center', behavior: 'smooth' })
       }}
       onBlur={() => {
@@ -105,7 +112,7 @@ export function OskTray() {
 
   useEffect(() => {
     if (target) keyboardRef.current?.setInput(target.get())
-    setLayout('default')
+    setLayout(target?.inputMode === 'numeric' ? 'numbers' : 'default')
   }, [target?.id, echo, target])
 
   // Any tap that is neither on the keyboard nor on a text input dismisses the

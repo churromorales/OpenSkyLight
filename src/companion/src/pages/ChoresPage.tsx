@@ -30,7 +30,7 @@ export function ChoresPage() {
           return (
             <Card key={person.id}>
               <div className="mb-1 flex items-center gap-2.5">
-                <PersonAvatar name={person.name} color={person.color} />
+                <PersonAvatar name={person.name} color={person.color} avatar={person.avatar} />
                 <h2 className="flex-1 truncate font-display text-xl font-semibold">{person.name}</h2>
                 <span className="text-sm font-extrabold text-ink-faint">
                   {done}/{theirs.length} · ★ {balanceOf(person.id)}
@@ -43,8 +43,8 @@ export function ChoresPage() {
                     color={person.color}
                     onTap={() =>
                       chore.completed
-                        ? mutations.uncomplete.mutate({ choreId: chore.choreId, date: today })
-                        : mutations.complete.mutate({ choreId: chore.choreId, date: today })
+                        ? mutations.uncomplete.mutate({ choreId: chore.choreId, date: today, personId: chore.personId })
+                        : mutations.complete.mutate({ choreId: chore.choreId, date: today, personId: chore.personId })
                     }
                     label={`${chore.completed ? 'Uncheck' : 'Check off'} ${chore.title}`}
                   />
@@ -91,7 +91,7 @@ function NewChoreForm({
   people: PersonDto[]
   onCreate: (input: {
     title: string
-    personId: string
+    personIds: string[]
     starsValue: number
     recurrence: { freq: 'daily' | 'weekly'; byWeekdays?: number[] } | null
     anchorDate: string
@@ -100,16 +100,16 @@ function NewChoreForm({
   onCancel: () => void
 }) {
   const [title, setTitle] = useState('')
-  const [personId, setPersonId] = useState(people[0]?.id ?? '')
+  const [personIds, setPersonIds] = useState<string[]>(people[0] ? [people[0].id] : [])
   const [stars, setStars] = useState(1)
   const [repeat, setRepeat] = useState<Repeat>('daily')
   const today = DateTime.now()
 
   const submit = (): void => {
-    if (!title.trim() || !personId) return
+    if (!title.trim() || !personIds.length) return
     onCreate({
       title: title.trim(),
-      personId,
+      personIds,
       starsValue: stars,
       // rrule convention: 0 = Monday … 6 = Sunday; luxon weekday is 1–7
       recurrence:
@@ -138,12 +138,13 @@ function NewChoreForm({
             <button
               key={p.id}
               type="button"
-              onClick={() => setPersonId(p.id)}
+              aria-pressed={personIds.includes(p.id)}
+              onClick={() => setPersonIds(personIds.includes(p.id) ? personIds.filter((personId) => personId !== p.id) : [...personIds, p.id])}
               className={`pressable flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1 text-sm font-extrabold ${
-                personId === p.id ? 'bg-ember text-white' : 'bg-paper-deep text-ink-soft'
+                personIds.includes(p.id) ? 'bg-ember text-white' : 'bg-paper-deep text-ink-soft'
               }`}
             >
-              <PersonAvatar name={p.name} color={p.color} size="sm" />
+              <PersonAvatar name={p.name} color={p.color} avatar={p.avatar} size="sm" />
               {p.name}
             </button>
           ))}
@@ -182,7 +183,7 @@ function NewChoreForm({
           </div>
         </div>
         <div className="flex gap-2">
-          <PrimaryButton type="submit" disabled={!title.trim() || !personId}>
+          <PrimaryButton type="submit" disabled={!title.trim() || !personIds.length}>
             Add chore
           </PrimaryButton>
           <GhostButton onClick={onCancel}>Cancel</GhostButton>
@@ -212,7 +213,7 @@ function ManageChoreRow({ chore, person }: { chore: ChoreDto; person: PersonDto 
   return (
     <Card className={chore.active ? '' : 'opacity-60'}>
       <div className="flex items-center gap-2.5">
-        {person && <PersonAvatar name={person.name} color={person.color} size="sm" />}
+        {person && <PersonAvatar name={person.name} color={person.color} avatar={person.avatar} size="sm" />}
         {editing ? (
           <form
             className="flex min-w-0 flex-1 gap-2"

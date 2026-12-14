@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useBalances, usePeople, useRewardMutations, useRewards } from '../../api/hooks'
 import { useToasts } from '../../stores/toastStore'
 import { Dialog } from '../../components/ui'
-import { initials, textOn } from '../../lib/format'
+import { textOn } from '../../lib/format'
+import { AvatarFace } from '../../components/AvatarFace'
 
 export function RewardsDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { data: people = [] } = usePeople()
@@ -46,7 +47,7 @@ export function RewardsDialog({ open, onClose }: { open: boolean; onClose: () =>
                       color: on ? 'inherit' : textOn(p.color)
                     }}
                   >
-                    {initials(p.name)}
+                    <AvatarFace person={p} />
                   </span>
                   {p.name}
                 </button>

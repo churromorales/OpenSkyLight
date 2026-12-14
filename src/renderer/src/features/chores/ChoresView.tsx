@@ -3,7 +3,8 @@ import { DateTime } from 'luxon'
 import type { DayChoreDto, PersonDto } from '@shared/types'
 import { useBalances, useChoreMutations, useChoresDay, usePeople } from '../../api/hooks'
 import { useUi, ZONE } from '../../stores/uiStore'
-import { initials, isToday, textOn } from '../../lib/format'
+import { isToday, textOn } from '../../lib/format'
+import { AvatarFace } from '../../components/AvatarFace'
 import { CheckIcon, MoonIcon, SunIcon } from '../../components/icons'
 import { BigButton } from '../../components/ui'
 import { RewardsDialog } from './RewardsDialog'
@@ -31,12 +32,13 @@ function ChoreRow({
   const mutations = useChoreMutations()
   const toggle = (): void => {
     if (!canCheck) return
-    if (chore.completed) mutations.uncomplete.mutate({ choreId: chore.choreId, date })
-    else mutations.complete.mutate({ choreId: chore.choreId, date })
+    if (chore.completed) mutations.uncomplete.mutate({ choreId: chore.choreId, date, personId: chore.personId })
+    else mutations.complete.mutate({ choreId: chore.choreId, date, personId: chore.personId })
   }
   return (
     <button
       type="button"
+      aria-label={`${chore.completed ? 'Uncheck' : 'Complete'} ${chore.title}`}
       onClick={toggle}
       disabled={!canCheck}
       className={`pressable flex w-full items-center gap-3 rounded-2xl bg-card p-3 text-left shadow-card disabled:opacity-60 ${
@@ -79,7 +81,7 @@ function PersonColumn({ person, chores, date, canCheck }: { person: PersonDto; c
           className="flex h-12 w-12 items-center justify-center rounded-full text-base font-extrabold"
           style={{ backgroundColor: person.color, color: textOn(person.color) }}
         >
-          {initials(person.name)}
+          <AvatarFace person={person} />
         </span>
         <div className="min-w-0 flex-1">
           <div className="truncate text-xl font-bold">{person.name}</div>

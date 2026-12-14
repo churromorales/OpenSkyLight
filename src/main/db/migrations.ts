@@ -193,7 +193,32 @@ const MIGRATIONS: string[] = [
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
   );
+  `,
   `
+  CREATE TABLE chore_assignees (
+    chore_id TEXT NOT NULL REFERENCES chores(id),
+    person_id TEXT NOT NULL REFERENCES people(id),
+    PRIMARY KEY (chore_id, person_id)
+  );
+  INSERT INTO chore_assignees (chore_id, person_id)
+    SELECT id, person_id FROM chores WHERE person_id IS NOT NULL;
+
+  CREATE TABLE chore_completions_multi (
+    id TEXT PRIMARY KEY,
+    chore_id TEXT NOT NULL REFERENCES chores(id),
+    person_id TEXT NOT NULL REFERENCES people(id),
+    due_date TEXT NOT NULL,
+    completed_at TEXT NOT NULL,
+    stars_awarded INTEGER NOT NULL DEFAULT 0,
+    UNIQUE (chore_id, person_id, due_date)
+  );
+  INSERT INTO chore_completions_multi
+    SELECT id, chore_id, person_id, due_date, completed_at, stars_awarded FROM chore_completions;
+  DROP TABLE chore_completions;
+  ALTER TABLE chore_completions_multi RENAME TO chore_completions;
+  CREATE INDEX idx_completions_chore_date ON chore_completions(chore_id, due_date);
+  `,
+  `ALTER TABLE people ADD COLUMN avatar TEXT;`
 ]
 
 export function runMigrations(sqlite: DatabaseType.Database): void {

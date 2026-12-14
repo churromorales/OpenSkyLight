@@ -7,7 +7,8 @@ import { useUi, ZONE, type EditorState } from '../../stores/uiStore'
 import { BigButton, Dialog, FieldLabel, Sheet, Toggle } from '../../components/ui'
 import { OskInput } from '../../components/Osk'
 import { DateField, TimeField } from '../../components/DateTimePickers'
-import { initials, textOn } from '../../lib/format'
+import { textOn } from '../../lib/format'
+import { AvatarFace } from '../../components/AvatarFace'
 import { useWeekStartsOn } from './useCalendarData'
 
 const WEEKDAY_SHORT = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
@@ -233,7 +234,7 @@ function EditorSheet({ editor, onClose }: { editor: Exclude<EditorState, { mode:
                       className="flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold"
                       style={{ backgroundColor: on ? 'rgba(255,255,255,0.3)' : p.color, color: on ? 'inherit' : textOn(p.color) }}
                     >
-                      {initials(p.name)}
+                      <AvatarFace person={p} />
                     </span>
                     {p.name}
                   </button>

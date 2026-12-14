@@ -5,7 +5,8 @@ import { useUi, ZONE } from '../../stores/uiStore'
 import { SegmentedControl, IconButton } from '../../components/ui'
 import { ChevronLeftIcon, ChevronRightIcon, GearIcon, PlusIcon } from '../../components/icons'
 import { WeatherButton } from '../weather/WeatherHeader'
-import { initials, textOn } from '../../lib/format'
+import { textOn } from '../../lib/format'
+import { AvatarFace } from '../../components/AvatarFace'
 import type { CalendarViewKind } from '@shared/types'
 
 function useNow(): DateTime {
@@ -94,7 +95,7 @@ export function Header() {
                 }`}
                 style={{ backgroundColor: p.color, color: textOn(p.color) }}
               >
-                {initials(p.name)}
+                <AvatarFace person={p} />
               </button>
             )
           })}

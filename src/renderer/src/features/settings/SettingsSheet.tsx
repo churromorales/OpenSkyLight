@@ -1,9 +1,15 @@
 import { useState } from 'react'
 import type { CalendarDto, ChoreDto, PersonDto, PersonRole, RecurrenceInput, RewardDto } from '@shared/types'
 import { PERSON_COLORS } from '@shared/types'
+import { parseStarAmount } from '@shared/starAmount'
+import type { AvatarConfig } from '@shared/avatar'
+import { AvatarFace } from '../../components/AvatarFace'
+import { AvatarPicker } from '../../components/AvatarPicker'
 import { describeRecurrence } from '@shared/recurrence/build'
 import {
   useAppInfo,
+  useBalances,
+  useSetStarBalance,
   useAuthMutations,
   useAuthStatus,
   useCalendarMutations,
@@ -34,7 +40,7 @@ import { useUi } from '../../stores/uiStore'
 import { BigButton, Dialog, FieldLabel, SegmentedControl, Sheet, Toggle } from '../../components/ui'
 import { OskInput } from '../../components/Osk'
 import { PlusIcon } from '../../components/icons'
-import { initials, textOn } from '../../lib/format'
+import { textOn } from '../../lib/format'
 import QRCode from 'qrcode'
 
 type Tab = 'family' | 'calendars' | 'chores' | 'general'
@@ -124,6 +130,8 @@ function FamilyTab() {
   const [name, setName] = useState('')
   const [color, setColor] = useState<string>(PERSON_COLORS[0])
   const [role, setRole] = useState<PersonRole>('child')
+  const [avatar, setAvatar] = useState<AvatarConfig | null>(null)
+  const [avatarOpen, setAvatarOpen] = useState(false)
 
   const openEditor = (p: PersonDto | 'new'): void => {
     setEditing(p)
@@ -131,18 +139,20 @@ function FamilyTab() {
       setName('')
       setColor(PERSON_COLORS[people.length % PERSON_COLORS.length])
       setRole('child')
+      setAvatar(null)
     } else {
       setName(p.name)
       setColor(p.color)
       setRole(p.role)
+      setAvatar(p.avatar ?? null)
     }
   }
 
   const save = (): void => {
     if (!name.trim()) return
-    if (editing === 'new') mutations.create.mutate({ name: name.trim(), color, role })
-    else if (editing) mutations.update.mutate({ id: editing.id, name: name.trim(), color, role })
-    setEditing(null)
+    const options = { onSuccess: () => setEditing(null) }
+    if (editing === 'new') mutations.create.mutate({ name: name.trim(), color, role, avatar }, options)
+    else if (editing) mutations.update.mutate({ id: editing.id, name: name.trim(), color, role, avatar }, options)
   }
 
   return (
@@ -158,7 +168,7 @@ function FamilyTab() {
             className="flex h-14 w-14 items-center justify-center rounded-full text-lg font-extrabold"
             style={{ backgroundColor: p.color, color: textOn(p.color) }}
           >
-            {initials(p.name)}
+            <AvatarFace person={p} />
           </span>
           <span className="flex-1">
             <span className="block text-xl font-bold">{p.name}</span>
@@ -181,6 +191,16 @@ function FamilyTab() {
           <div>
             <FieldLabel>Name</FieldLabel>
             <OskInput value={name} onChange={setName} placeholder="Name" autoFocus={editing === 'new'} />
+          </div>
+          <div>
+            <FieldLabel>Avatar</FieldLabel>
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full text-2xl font-extrabold" style={{ backgroundColor: color, color: textOn(color) }}>
+                <AvatarFace person={{ name, color, avatar }} />
+              </span>
+              <BigButton variant="ghost" onClick={() => setAvatarOpen(true)}>Customize avatar</BigButton>
+              {avatar && <button type="button" onClick={() => setAvatar(null)} className="pressable min-h-12 px-2 text-sm font-bold text-ink-soft">Use initials</button>}
+            </div>
           </div>
           <div>
             <FieldLabel>Color</FieldLabel>
@@ -213,12 +233,20 @@ function FamilyTab() {
             <BigButton variant="ghost" onClick={() => setEditing(null)}>
               Cancel
             </BigButton>
-            <BigButton onClick={save} disabled={!name.trim()}>
+            <BigButton onClick={save} disabled={!name.trim() || mutations.create.isPending || mutations.update.isPending}>
               Save
             </BigButton>
           </div>
         </div>
       </Dialog>
+      <AvatarPicker
+        open={avatarOpen && editing !== null}
+        value={avatar}
+        name={name}
+        color={color}
+        onClose={() => setAvatarOpen(false)}
+        onApply={(next) => { setAvatar(next); setAvatarOpen(false) }}
+      />
     </div>
   )
 }
@@ -502,7 +530,39 @@ function CalendarsTab() {
   )
 }
 
-function Stepper({ value, onChange, min = 0, max = 99 }: { value: number; onChange: (v: number) => void; min?: number; max?: number }) {
+function StarAmountInput({ value, onChange, label, min = 0, max = 99 }: {
+  value: string
+  onChange: (value: string) => void
+  label: string
+  min?: number
+  max?: number
+}) {
+  const amount = parseStarAmount(value, min, max)
+  return (
+    <div>
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => onChange(String(Math.max(min, (amount ?? min) - 1)))}
+          className="pressable flex h-12 w-12 items-center justify-center rounded-full bg-paper-deep text-2xl font-bold"
+        >
+          −
+        </button>
+        <OskInput value={value} onChange={onChange} label={label} inputMode="numeric" className="max-w-40 text-center" />
+        <button
+          type="button"
+          onClick={() => onChange(String(Math.min(max, (amount ?? min) + 1)))}
+          className="pressable flex h-12 w-12 items-center justify-center rounded-full bg-paper-deep text-2xl font-bold"
+        >
+          +
+        </button>
+      </div>
+      {amount === null && <p className="mt-2 text-sm font-semibold text-ember-deep">Enter a whole number from {min} to {max}.</p>}
+    </div>
+  )
+}
+
+function Stepper({ value, onChange, min = 0, max = 99 }: { value: number; onChange: (value: number) => void; min?: number; max?: number }) {
   return (
     <div className="flex items-center gap-3">
       <button
@@ -524,6 +584,34 @@ function Stepper({ value, onChange, min = 0, max = 99 }: { value: number; onChan
   )
 }
 
+function StarBalanceEditor({ person, balance }: { person: PersonDto; balance: number }) {
+  const [value, setValue] = useState(String(balance))
+  const mutation = useSetStarBalance()
+  const amount = parseStarAmount(value, 0, 1_000_000)
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-paper-deep/50 p-3">
+      <span className="min-w-24 flex-1 text-lg font-bold">{person.name}</span>
+      <OskInput
+        label={`${person.name}'s star balance`}
+        value={value}
+        onChange={setValue}
+        inputMode="numeric"
+        className="max-w-36 text-center"
+      />
+      <button
+        type="button"
+        aria-label={`Save ${person.name}'s star balance`}
+        disabled={amount === null || amount === balance || mutation.isPending}
+        onClick={() => amount !== null && mutation.mutate({ personId: person.id, balance: amount })}
+        className="pressable min-h-14 rounded-2xl bg-ember px-5 text-lg font-bold text-white disabled:opacity-40"
+      >
+        Save balance
+      </button>
+      {amount === null && <p className="w-full text-sm font-semibold text-ember-deep">Enter a whole number from 0 to 1000000.</p>}
+    </div>
+  )
+}
+
 const WEEKDAY_SHORT = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 type ScheduleKind = 'daily' | 'weekly' | 'once'
 
@@ -537,35 +625,38 @@ function ChoresTab() {
   const { data: chores = [] } = useChores()
   const { data: rewards = [] } = useRewards()
   const { data: redemptions = [] } = useRedemptions()
+  const { data: balances } = useBalances()
   const choreMutations = useChoreMutations()
   const rewardMutations = useRewardMutations()
   const peopleById = new Map(people.map((p) => [p.id, p]))
 
   const [editingChore, setEditingChore] = useState<ChoreDto | 'new' | null>(null)
   const [choreTitle, setChoreTitle] = useState('')
-  const [chorePerson, setChorePerson] = useState<string | null>(null)
-  const [choreStars, setChoreStars] = useState(1)
+  const [chorePeople, setChorePeople] = useState<string[]>([])
+  const [choreStars, setChoreStars] = useState('1')
   const [schedule, setSchedule] = useState<ScheduleKind>('daily')
   const [weekdays, setWeekdays] = useState<number[]>([])
   const [routine, setRoutine] = useState<'any' | 'morning' | 'evening'>('any')
 
   const [editingReward, setEditingReward] = useState<RewardDto | 'new' | null>(null)
   const [rewardTitle, setRewardTitle] = useState('')
-  const [rewardCost, setRewardCost] = useState(10)
+  const [rewardCost, setRewardCost] = useState('10')
+  const parsedChoreStars = parseStarAmount(choreStars, 0, 99)
+  const parsedRewardCost = parseStarAmount(rewardCost, 1, 9999)
 
   const openChoreEditor = (c: ChoreDto | 'new'): void => {
     setEditingChore(c)
     if (c === 'new') {
       setChoreTitle('')
-      setChorePerson(people[0]?.id ?? null)
-      setChoreStars(1)
+      setChorePeople(people[0] ? [people[0].id] : [])
+      setChoreStars('1')
       setSchedule('daily')
       setWeekdays([])
       setRoutine('any')
     } else {
       setChoreTitle(c.title)
-      setChorePerson(c.personId)
-      setChoreStars(c.starsValue)
+      setChorePeople(c.personIds ?? [c.personId])
+      setChoreStars(String(c.starsValue))
       setSchedule(scheduleOf(c.recurrence))
       setWeekdays(c.recurrence?.byWeekdays ?? [])
       setRoutine(c.routine ?? 'any')
@@ -573,7 +664,7 @@ function ChoresTab() {
   }
 
   const saveChore = (): void => {
-    if (!choreTitle.trim() || !chorePerson) return
+    if (!choreTitle.trim() || !chorePeople.length || parsedChoreStars === null) return
     const recurrence: RecurrenceInput | null =
       schedule === 'once'
         ? null
@@ -582,21 +673,21 @@ function ChoresTab() {
           : { freq: 'weekly', byWeekdays: weekdays.length > 0 ? weekdays : [0] }
     const common = {
       title: choreTitle.trim(),
-      personId: chorePerson,
-      starsValue: choreStars,
+      personIds: chorePeople,
+      starsValue: parsedChoreStars,
       recurrence,
       routine: routine === 'any' ? null : routine
     }
-    if (editingChore === 'new') choreMutations.create.mutate(common)
-    else if (editingChore) choreMutations.update.mutate({ id: editingChore.id, ...common })
-    setEditingChore(null)
+    const options = { onSuccess: () => setEditingChore(null) }
+    if (editingChore === 'new') choreMutations.create.mutate(common, options)
+    else if (editingChore) choreMutations.update.mutate({ id: editingChore.id, ...common }, options)
   }
 
   const saveReward = (): void => {
-    if (!rewardTitle.trim()) return
-    if (editingReward === 'new') rewardMutations.create.mutate({ title: rewardTitle.trim(), costStars: rewardCost })
-    else if (editingReward) rewardMutations.update.mutate({ id: editingReward.id, title: rewardTitle.trim(), costStars: rewardCost })
-    setEditingReward(null)
+    if (!rewardTitle.trim() || parsedRewardCost === null) return
+    const options = { onSuccess: () => setEditingReward(null) }
+    if (editingReward === 'new') rewardMutations.create.mutate({ title: rewardTitle.trim(), costStars: parsedRewardCost }, options)
+    else if (editingReward) rewardMutations.update.mutate({ id: editingReward.id, title: rewardTitle.trim(), costStars: parsedRewardCost }, options)
   }
 
   return (
@@ -634,7 +725,7 @@ function ChoresTab() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-lg font-bold">{c.title}</span>
                   <span className="block text-sm font-bold text-ink-faint">
-                    {person?.name ?? '—'} · {c.recurrence ? describeRecurrence(c.recurrence) : 'One time'}
+                    {(c.personIds ?? [c.personId]).map((personId) => peopleById.get(personId)?.name ?? '—').join(', ')} · {c.recurrence ? describeRecurrence(c.recurrence) : 'One time'}
                     {c.routine ? ` · ${c.routine}` : ''}
                   </span>
                 </span>
@@ -663,7 +754,7 @@ function ChoresTab() {
               onClick={() => {
                 setEditingReward(r)
                 setRewardTitle(r.title)
-                setRewardCost(r.costStars)
+                setRewardCost(String(r.costStars))
               }}
               className="pressable flex items-center gap-3 rounded-2xl bg-paper-deep/50 p-3 text-left"
             >
@@ -676,7 +767,7 @@ function ChoresTab() {
             onClick={() => {
               setEditingReward('new')
               setRewardTitle('')
-              setRewardCost(10)
+              setRewardCost('10')
             }}
           >
             <span className="flex items-center justify-center gap-2">
@@ -685,6 +776,19 @@ function ChoresTab() {
           </BigButton>
         </div>
       </div>
+
+      {people.length > 0 && balances && (
+        <div>
+          <FieldLabel>Star balances</FieldLabel>
+          <p className="mb-3 text-base font-semibold text-ink-soft">Enter existing stars or correct a balance. Chore and reward history stays intact.</p>
+          <div className="flex flex-col gap-2">
+            {people.map((person) => {
+              const balance = balances.find((entry) => entry.personId === person.id)?.balance ?? 0
+              return <StarBalanceEditor key={`${person.id}:${balance}`} person={person} balance={balance} />
+            })}
+          </div>
+        </div>
+      )}
 
       <Dialog
         open={editingChore !== null}
@@ -698,14 +802,16 @@ function ChoresTab() {
           </div>
           <div>
             <FieldLabel>Who</FieldLabel>
+            <p className="mb-2 text-sm font-semibold text-ink-soft">Choose one or more people. Each completes the chore and earns stars separately.</p>
             <div className="flex flex-wrap gap-2">
               {people.map((p) => {
-                const on = chorePerson === p.id
+                const on = chorePeople.includes(p.id)
                 return (
                   <button
                     key={p.id}
                     type="button"
-                    onClick={() => setChorePerson(p.id)}
+                    aria-pressed={on}
+                    onClick={() => setChorePeople(on ? chorePeople.filter((personId) => personId !== p.id) : [...chorePeople, p.id])}
                     className={`pressable rounded-full border-2 px-4 py-2 text-base font-bold ${
                       on ? 'border-transparent' : 'border-line bg-card text-ink-soft'
                     }`}
@@ -720,7 +826,7 @@ function ChoresTab() {
           <div className="flex items-end gap-6">
             <div>
               <FieldLabel>Stars</FieldLabel>
-              <Stepper value={choreStars} onChange={setChoreStars} max={20} />
+              <StarAmountInput value={choreStars} onChange={setChoreStars} label="Stars per completion" max={99} />
             </div>
             <div className="flex-1">
               <FieldLabel>Routine</FieldLabel>
@@ -782,7 +888,7 @@ function ChoresTab() {
             <BigButton variant="ghost" onClick={() => setEditingChore(null)}>
               Cancel
             </BigButton>
-            <BigButton onClick={saveChore} disabled={!choreTitle.trim() || !chorePerson}>
+            <BigButton onClick={saveChore} disabled={!choreTitle.trim() || !chorePeople.length || parsedChoreStars === null || choreMutations.create.isPending || choreMutations.update.isPending}>
               Save
             </BigButton>
           </div>
@@ -801,7 +907,7 @@ function ChoresTab() {
           </div>
           <div>
             <FieldLabel>Cost in stars</FieldLabel>
-            <Stepper value={rewardCost} onChange={setRewardCost} min={1} max={999} />
+            <StarAmountInput value={rewardCost} onChange={setRewardCost} label="Cost in stars" min={1} max={9999} />
           </div>
           <div className="mt-1 flex gap-3">
             {editingReward !== 'new' && editingReward && (
@@ -819,7 +925,7 @@ function ChoresTab() {
             <BigButton variant="ghost" onClick={() => setEditingReward(null)}>
               Cancel
             </BigButton>
-            <BigButton onClick={saveReward} disabled={!rewardTitle.trim()}>
+            <BigButton onClick={saveReward} disabled={!rewardTitle.trim() || parsedRewardCost === null || rewardMutations.create.isPending || rewardMutations.update.isPending}>
               Save
             </BigButton>
           </div>

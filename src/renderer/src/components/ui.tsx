@@ -146,12 +146,14 @@ export function Dialog({
   open,
   onClose,
   children,
-  title
+  title,
+  wide
 }: {
   open: boolean
   onClose: () => void
   children: ReactNode
   title?: string
+  wide?: boolean
 }) {
   // shift above the on-screen keyboard while an input inside is focused
   const oskOpen = useOsk((s) => s.target !== null)
@@ -165,7 +167,7 @@ export function Dialog({
     <div className={`fixed inset-0 z-50 flex justify-center p-6 ${oskOpen ? 'items-start pt-4' : 'items-center'}`}>
       <div className="animate-fade-in absolute inset-0 bg-ink/35 backdrop-blur-[3px]" onClick={onClose} />
       <div
-        className={`animate-pop relative w-full max-w-md overflow-y-auto rounded-3xl bg-card p-6 shadow-float ${
+        className={`animate-pop relative w-full ${wide ? 'max-w-4xl' : 'max-w-md'} overflow-y-auto rounded-3xl bg-card p-6 shadow-float ${
           oskOpen ? 'max-h-[52vh]' : 'max-h-[90vh]'
         }`}
       >

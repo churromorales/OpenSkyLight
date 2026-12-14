@@ -99,6 +99,57 @@ which seeds demo data through the app's real IPC layer — so they stay honest.
   your weather location (no network), falling back to 7pm–7am without one.
   Settings → General → Appearance also offers always-Light / always-Dark.
 
+### Playful profile avatars
+
+Open **Settings → Family**, choose a person, and tap **Customize avatar**.
+Pick a person, cat, dog, bunny, fox, bear, panda, frog, unicorn, or robot.
+Use **Style** for bright character colors, hairstyles, outfits, and expressions;
+use **Accessories** to mix holiday hats, crowns, flowers, sunglasses, heart
+glasses, and cheek decorations. **Surprise me** makes a random combination.
+
+Tap **Use this avatar**, then **Save** on the profile. Avatars appear in the
+header, home tiles, chore boards, rewards, event person picker, and phone
+companion. Everything is drawn and saved locally, with no account or download
+required. **Use initials** restores the original letter badge.
+
+### Chores and star balances
+
+In **Settings → Chores**, select one or more people when adding or editing a
+chore. The chore appears on each selected person's board; each person checks it
+off separately and earns the full star value. Changing assignments keeps past
+completions and earned stars intact. Phone companions support the same
+assignments and separate checkoffs.
+
+Type a reward's **Cost in stars** or a chore's star value directly using a
+physical keyboard or the numeric on-screen keyboard. Plus/minus shortcuts
+remain available. Rewards cost 1–9999 stars; chores award 0–99.
+
+To carry over stars from another system, enter each person's current total under
+**Settings → Chores → Star balances**, then tap **Save balance**. This adds a
+ledger adjustment and preserves chore and reward history. Balance changes
+require the parent PIN when one is configured.
+
+### Whiteboard
+
+1. On **Home**, tap the pencil button to **Customize** (enter your parent PIN if set).
+2. Turn on **Whiteboard**, then tap **Done**.
+3. Draw with a finger, capacitive stylus, active pen, or mouse.
+
+Choose from eight ink colors and **Small / Medium / Large** stroke sizes.
+Switch between **Pen** and **Eraser**, use **Undo / Redo**, or **Clear** the
+board after confirming. Clear can also be undone. **Expand** fills the screen;
+**Collapse** (or Escape) returns to the normal view.
+
+Finished strokes save automatically to the device's SQLite database. The drawing
+survives navigation, app restarts, and switching Whiteboard off. If a save fails,
+the board keeps the unsaved drawing in memory and shows **Retry**.
+
+Whiteboard temporarily replaces the Home tiles. To restore your dashboard,
+open **Customize**, turn Whiteboard off, and tap **Done**. Your tile arrangement,
+chores, and lists stay intact. Changing this setting requires the parent PIN
+when configured; drawing does not. Whiteboard is available on the display only,
+not through the phone companion.
+
 ### Companion app (phones)
 
 Phones on your home Wi-Fi can edit **lists, meals, and chores** (and see a
@@ -188,7 +239,7 @@ Tested on Linux Mint 22 (Ubuntu 24.04 base) on an X11 session.
 
 ```bash
 npm install        # also rebuilds better-sqlite3 for Electron
-npm run dev        # windowed dev mode with hot reload
+npm run dev        # windowed dev mode; hot reload UI, restart Electron on backend changes
 npm run dev -- --kiosk   # fullscreen kiosk in dev
 npm run dev:companion    # companion web app with hot reload (proxies /api to a running kiosk)
 npm test           # unit tests (run inside Electron's Node for the native module)

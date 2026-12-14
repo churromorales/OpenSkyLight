@@ -3,6 +3,7 @@ import { contextBridge, ipcRenderer } from 'electron'
 const ALLOWED_INVOKE_PREFIXES = [
   'app:',
   'settings:',
+  'whiteboard:',
   'people:',
   'calendars:',
   'events:',

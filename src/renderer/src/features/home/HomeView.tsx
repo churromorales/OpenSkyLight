@@ -3,12 +3,13 @@ import type { HomeTile } from '@shared/types'
 import { sanitizeLayout } from '@shared/home'
 import { useAuthMutations, useAuthStatus, useSettings, useSettingsMutation } from '../../api/hooks'
 import { useUi } from '../../stores/uiStore'
-import { BigButton } from '../../components/ui'
+import { BigButton, Toggle } from '../../components/ui'
 import { PinDialog } from '../../components/PinDialog'
 import { GripIcon, PencilIcon, PlusIcon, XIcon } from '../../components/icons'
 import { TILE_REGISTRY } from './tileRegistry'
 import { useHomeGrid } from './useHomeGrid'
 import { AddTileSheet } from './AddTileSheet'
+import { Whiteboard } from '../whiteboard/Whiteboard'
 
 // memo matters: during a drag, HomeView re-renders at pointer-event rate and
 // tile bodies (with their data hooks) must not re-execute for every move
@@ -21,11 +22,13 @@ export function HomeView() {
   const { data: settings } = useSettings()
   const layout = useMemo(() => sanitizeLayout(settings?.homeLayout), [settings?.homeLayout])
   const [draft, setDraft] = useState<HomeTile[] | null>(null)
+  const [draftWhiteboard, setDraftWhiteboard] = useState(false)
   const [pinPrompt, setPinPrompt] = useState(false)
   const [pinError, setPinError] = useState<string | null>(null)
   const [addOpen, setAddOpen] = useState(false)
   const editing = draft !== null
   const effective = draft ?? layout
+  const showWhiteboard = editing ? draftWhiteboard : settings?.whiteboardEnabled === true
 
   const { data: auth } = useAuthStatus()
   const authMutations = useAuthMutations()
@@ -49,6 +52,7 @@ export function HomeView() {
       setPinPrompt(true)
     } else {
       setDraft(layout.map((t) => ({ ...t })))
+      setDraftWhiteboard(settings.whiteboardEnabled)
     }
   }
 
@@ -58,7 +62,7 @@ export function HomeView() {
 
   const save = (): void => {
     mutation.mutate(
-      { homeLayout: draft! },
+      { homeLayout: draft!, whiteboardEnabled: draftWhiteboard },
       {
         onSuccess: () => {
           setDraft(null)
@@ -76,10 +80,11 @@ export function HomeView() {
   return (
     <div className="relative flex h-full flex-col px-6 pb-6">
       {/* in edit mode the grid shrinks to keep the bottom row clear of the floating chrome bar */}
-      <div ref={containerRef} className={`relative min-h-0 flex-1 ${editing ? 'mb-24' : ''}`} data-home-grid>
+      <div ref={containerRef} className={`relative min-h-0 flex-1 ${editing ? 'mb-40 md:mb-24' : ''}`} data-home-grid>
         {/* nothing renders until settings load (the fallback default layout must
             never be mistaken for the user's) and the grid is measured */}
         {settings != null &&
+          !showWhiteboard &&
           grid.ready &&
           effective.map((tile) => {
           const compact = tile.w * grid.cellW < 260 || tile.h * grid.cellH < 170
@@ -137,7 +142,9 @@ export function HomeView() {
           )
         })}
 
-        {grid.ghost && (
+        {showWhiteboard && <Whiteboard readOnly={editing} />}
+
+        {!showWhiteboard && grid.ghost && (
           <div
             className={`pointer-events-none absolute z-10 rounded-card border-[3px] border-dashed ${
               grid.ghost.valid ? 'border-ember bg-ember/15' : 'border-ember-deep/60 bg-ember-deep/10'
@@ -146,7 +153,7 @@ export function HomeView() {
           />
         )}
 
-        {settings && effective.length === 0 && !editing && (
+        {settings && !showWhiteboard && effective.length === 0 && !editing && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
             <div className="font-display text-3xl text-ink-faint">Your home screen is empty</div>
             <BigButton onClick={enterEdit}>Customize</BigButton>
@@ -164,9 +171,13 @@ export function HomeView() {
           <PencilIcon size={22} />
         </button>
       ) : (
-        <div className="fixed inset-x-0 bottom-5 z-30 flex justify-center">
-          <div className="flex items-center gap-3 rounded-full bg-ink/90 p-2 shadow-float backdrop-blur-sm">
-            <BigButton variant="ghost" onClick={() => setAddOpen(true)}>
+        <div className="fixed inset-x-0 bottom-5 z-30 flex justify-center px-4">
+          <div className="flex max-w-full flex-wrap items-center justify-center gap-3 rounded-3xl bg-ink/90 p-2 shadow-float backdrop-blur-sm">
+            <div className="flex items-center gap-3 px-3 text-lg font-bold text-paper">
+              <span>Whiteboard</span>
+              <Toggle checked={draftWhiteboard} onChange={setDraftWhiteboard} label="Whiteboard" />
+            </div>
+            <BigButton variant="ghost" disabled={draftWhiteboard} onClick={() => setAddOpen(true)}>
               <span className="flex items-center gap-2">
                 <PlusIcon size={18} /> Add tile
               </span>
@@ -174,7 +185,7 @@ export function HomeView() {
             <BigButton variant="ghost" onClick={cancel}>
               Cancel
             </BigButton>
-            <BigButton onClick={save} className="min-w-32">
+            <BigButton onClick={save} disabled={mutation.isPending} className="min-w-32">
               Done
             </BigButton>
           </div>
@@ -201,6 +212,7 @@ export function HomeView() {
                 if (res.valid) {
                   setPinPrompt(false)
                   setDraft(layout.map((t) => ({ ...t })))
+                  setDraftWhiteboard(settings?.whiteboardEnabled ?? false)
                 } else {
                   setPinError('Wrong PIN — try again')
                 }

@@ -1,3 +1,5 @@
+import type { AvatarConfig } from '../avatar'
+
 export type PersonRole = 'parent' | 'child'
 
 export interface PersonDto {
@@ -6,12 +8,14 @@ export interface PersonDto {
   color: string
   role: PersonRole
   sortOrder: number
+  avatar?: AvatarConfig | null
 }
 
 export interface PersonCreateInput {
   name: string
   color: string
   role: PersonRole
+  avatar?: AvatarConfig | null
 }
 
 export interface PersonUpdateInput {
@@ -20,6 +24,7 @@ export interface PersonUpdateInput {
   color?: string
   role?: PersonRole
   sortOrder?: number
+  avatar?: AvatarConfig | null
 }
 
 export type CalendarProvider = 'local' | 'google' | 'ics'
@@ -225,6 +230,7 @@ export interface ChoreDto {
   title: string
   icon: string | null
   personId: string
+  personIds: string[]
   starsValue: number
   /** null = one-time chore on anchorDate */
   recurrence: RecurrenceInput | null
@@ -237,7 +243,8 @@ export interface ChoreDto {
 
 export interface ChoreCreateInput {
   title: string
-  personId: string
+  personId?: string
+  personIds?: string[]
   starsValue: number
   recurrence?: RecurrenceInput | null
   anchorDate?: string
@@ -248,6 +255,7 @@ export interface ChoreUpdateInput {
   id: string
   title?: string
   personId?: string
+  personIds?: string[]
   starsValue?: number
   recurrence?: RecurrenceInput | null
   anchorDate?: string
@@ -301,6 +309,7 @@ export interface AppSettings {
   screensaver: { folder: string | null; idleMinutes: number }
   launchOnStartup: boolean
   homeLayout: HomeTile[]
+  whiteboardEnabled: boolean
   /** LAN companion web app (phones editing lists/meals/chores) */
   companion: { enabled: boolean; port: number }
 }
@@ -318,6 +327,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   screensaver: { folder: null, idleMinutes: 10 },
   launchOnStartup: false,
   homeLayout: DEFAULT_HOME_LAYOUT,
+  whiteboardEnabled: false,
   companion: { enabled: false, port: 8420 }
 }
 

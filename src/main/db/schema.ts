@@ -8,6 +8,7 @@ export const people = sqliteTable('people', {
   color: text('color').notNull(),
   role: text('role', { enum: ['parent', 'child'] }).notNull().default('child'),
   avatarPath: text('avatar_path'),
+  avatar: text('avatar'),
   sortOrder: integer('sort_order').notNull().default(0),
   createdAt: text('created_at').notNull(),
   deletedAt: text('deleted_at')
@@ -122,6 +123,15 @@ export const choreCompletions = sqliteTable(
     starsAwarded: integer('stars_awarded').notNull().default(0)
   },
   (t) => [index('idx_completions_chore_date').on(t.choreId, t.dueDate)]
+)
+
+export const choreAssignees = sqliteTable(
+  'chore_assignees',
+  {
+    choreId: text('chore_id').notNull().references(() => chores.id),
+    personId: text('person_id').notNull().references(() => people.id)
+  },
+  (table) => [primaryKey({ columns: [table.choreId, table.personId] })]
 )
 
 export const starLedger = sqliteTable('star_ledger', {

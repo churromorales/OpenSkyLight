@@ -1,3 +1,4 @@
+import type { WhiteboardDocument } from '../whiteboard'
 import type {
   AppSettings,
   CalendarCreateInput,
@@ -40,6 +41,8 @@ export type IpcContract = {
 
   'settings:getAll': { req: void; res: AppSettings }
   'settings:set': { req: { patch: Partial<AppSettings> }; res: AppSettings }
+  'whiteboard:get': { req: void; res: WhiteboardDocument }
+  'whiteboard:save': { req: WhiteboardDocument; res: void }
 
   'people:list': { req: void; res: PersonDto[] }
   'people:create': { req: PersonCreateInput; res: PersonDto }
@@ -92,10 +95,11 @@ export type IpcContract = {
   'chores:update': { req: ChoreUpdateInput; res: ChoreDto }
   'chores:delete': { req: { id: string }; res: void }
   'chores:getDay': { req: { date: string }; res: DayChoreDto[] }
-  'chores:complete': { req: { choreId: string; date: string }; res: { balance: number } }
-  'chores:uncomplete': { req: { choreId: string; date: string }; res: { balance: number } }
+  'chores:complete': { req: { choreId: string; date: string; personId?: string }; res: { balance: number } }
+  'chores:uncomplete': { req: { choreId: string; date: string; personId?: string }; res: { balance: number } }
 
   'stars:balances': { req: void; res: StarBalanceDto[] }
+  'stars:setBalance': { req: { personId: string; balance: number }; res: { balance: number } }
 
   'lists:getAll': { req: void; res: ListDto[] }
   'lists:create': { req: { name: string; color: string; kind: ListKind }; res: ListDto }

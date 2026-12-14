@@ -6,6 +6,8 @@ import type { IpcChannel, IpcContract, IpcResult } from '@shared/ipc/contract'
 import * as s from '@shared/ipc/schemas'
 import { AppError } from '../services/errors'
 import type { SettingsService } from '../services/settingsService'
+import type { WhiteboardService } from '../services/whiteboardService'
+import { whiteboardDocumentSchema } from '@shared/whiteboard'
 import type { PeopleService } from '../services/peopleService'
 import type { CalendarService } from '../services/calendarService'
 import type { EventService } from '../services/eventService'
@@ -29,6 +31,7 @@ import type { CompanionServer } from '../companion/companionServer'
 
 export interface Services {
   settings: SettingsService
+  whiteboard: WhiteboardService
   people: PeopleService
   calendars: CalendarService
   events: EventService
@@ -56,6 +59,7 @@ export interface Services {
  */
 const PARENT_GATED: Set<IpcChannel> = new Set([
   'settings:set',
+  'stars:setBalance',
   'auth:setPin',
   'google:setCredentials',
   'google:connect',
@@ -108,6 +112,7 @@ const MUTATION_DOMAINS: Partial<Record<IpcChannel, MutationDomain>> = {
   'listItems:clearChecked': 'lists',
   'meals:set': 'meals',
   'chores:create': 'chores',
+  'stars:setBalance': 'chores',
   'chores:update': 'chores',
   'chores:delete': 'chores',
   'chores:complete': 'chores',
@@ -196,6 +201,9 @@ export function buildChannelTable(services: Services): ChannelTable {
     return result
   })
 
+  handle('whiteboard:get', null, () => services.whiteboard.get())
+  handle('whiteboard:save', whiteboardDocumentSchema, (req) => services.whiteboard.save(req))
+
   handle('people:list', null, () => services.people.list())
   handle('people:create', s.personCreateSchema, (req) => services.people.create(req))
   handle('people:update', s.personUpdateSchema, (req) => services.people.update(req))
@@ -255,10 +263,11 @@ export function buildChannelTable(services: Services): ChannelTable {
   handle('chores:update', s.choreUpdateSchema, (req) => services.chores.update(req))
   handle('chores:delete', s.idSchema, (req) => services.chores.remove(req.id))
   handle('chores:getDay', s.choreDaySchema, (req) => services.chores.getDay(req.date))
-  handle('chores:complete', s.choreCheckSchema, (req) => services.chores.complete(req.choreId, req.date))
-  handle('chores:uncomplete', s.choreCheckSchema, (req) => services.chores.uncomplete(req.choreId, req.date))
+  handle('chores:complete', s.choreCheckSchema, (req) => services.chores.complete(req.choreId, req.date, req.personId))
+  handle('chores:uncomplete', s.choreCheckSchema, (req) => services.chores.uncomplete(req.choreId, req.date, req.personId))
 
   handle('stars:balances', null, () => services.chores.balances())
+  handle('stars:setBalance', s.starBalanceSchema, (req) => services.chores.setBalance(req.personId, req.balance))
 
   handle('rewards:list', null, () => services.rewards.list())
   handle('rewards:create', s.rewardCreateSchema, (req) => services.rewards.create(req))

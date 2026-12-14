@@ -23,7 +23,8 @@ import { startAlarm, stopAlarm } from '../../lib/alarm'
 import { weatherIcon } from '../weather/WeatherHeader'
 import { SLOT_META } from '../meals/Meals'
 import { ZONE } from '../../stores/uiStore'
-import { formatTime, initials, textOn } from '../../lib/format'
+import { formatTime, textOn } from '../../lib/format'
+import { AvatarFace } from '../../components/AvatarFace'
 import { occurrenceColor } from '../../lib/colors'
 import { CheckIcon } from '../../components/icons'
 
@@ -181,7 +182,7 @@ export function ChoresProgressTile({ compact }: TileProps) {
                   className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold"
                   style={{ backgroundColor: p.color, color: textOn(p.color) }}
                 >
-                  {initials(p.name)}
+                  <AvatarFace person={p} />
                 </span>
                 <span className="min-w-0 flex-1">
                   {!compact && <span className="block truncate text-xs font-bold">{p.name}</span>}
@@ -222,7 +223,7 @@ export function StarBalancesTile({ compact }: TileProps) {
                 className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold"
                 style={{ backgroundColor: p.color, color: textOn(p.color) }}
               >
-                {initials(p.name)}
+                <AvatarFace person={p} />
               </span>
               {!compact && <span className="min-w-0 flex-1 truncate text-sm font-bold">{p.name}</span>}
               <span className={`font-extrabold text-ember-deep ${compact ? 'ml-auto text-sm' : 'text-base'}`}>

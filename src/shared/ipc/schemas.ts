@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { avatarSchema } from '../avatar'
 
 const isoInstant = z.string().refine((s) => !Number.isNaN(Date.parse(s)), 'invalid ISO datetime')
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'invalid ISO date')
@@ -8,7 +9,8 @@ const id = z.string().min(1)
 export const personCreateSchema = z.object({
   name: z.string().trim().min(1).max(60),
   color: hexColor,
-  role: z.enum(['parent', 'child'])
+  role: z.enum(['parent', 'child']),
+  avatar: avatarSchema.nullable().optional()
 })
 
 export const personUpdateSchema = z.object({
@@ -16,7 +18,8 @@ export const personUpdateSchema = z.object({
   name: z.string().trim().min(1).max(60).optional(),
   color: hexColor.optional(),
   role: z.enum(['parent', 'child']).optional(),
-  sortOrder: z.number().int().optional()
+  sortOrder: z.number().int().optional(),
+  avatar: avatarSchema.nullable().optional()
 })
 
 export const calendarCreateSchema = z.object({
@@ -143,6 +146,7 @@ export const settingsPatchSchema = z.object({
       weekStartsOn: z.union([z.literal(0), z.literal(1)]).optional(),
       defaultView: z.enum(['home', 'day', 'week', 'month', 'agenda', 'chores', 'lists']).optional(),
       homeLayout: z.array(homeTileSchema).max(24).optional(),
+      whiteboardEnabled: z.boolean().optional(),
       timeFormat: z.enum(['12h', '24h']).optional(),
       temperatureUnit: z.enum(['f', 'c']).optional(),
       theme: z.enum(['light', 'dark', 'auto']).optional(),
@@ -181,29 +185,37 @@ export const icsAddSchema = z.object({
 })
 
 const routine = z.enum(['morning', 'evening']).nullable()
+const assigneeIds = z.array(id).min(1).max(50).refine((ids) => new Set(ids).size === ids.length, 'Select each person only once')
+const compatibleAssignees = (input: { personId?: string; personIds?: string[] }): boolean =>
+  input.personId === undefined || input.personIds === undefined ||
+  (input.personIds.length === 1 && input.personIds[0] === input.personId)
 
 export const choreCreateSchema = z.object({
   title: z.string().trim().min(1).max(120),
-  personId: id,
+  personId: id.optional(),
+  personIds: assigneeIds.optional(),
   starsValue: z.number().int().min(0).max(99),
   recurrence: recurrenceSchema.nullish(),
   anchorDate: isoDate.optional(),
   routine: routine.optional()
-})
+}).refine((input) => input.personId !== undefined || input.personIds !== undefined, 'Choose at least one person')
+  .refine(compatibleAssignees, 'Provide one consistent set of assignees')
 
 export const choreUpdateSchema = z.object({
   id,
   title: z.string().trim().min(1).max(120).optional(),
   personId: id.optional(),
+  personIds: assigneeIds.optional(),
   starsValue: z.number().int().min(0).max(99).optional(),
   recurrence: recurrenceSchema.nullable().optional(),
   anchorDate: isoDate.optional(),
   routine: routine.optional(),
   active: z.boolean().optional()
-})
+}).refine(compatibleAssignees, 'Provide one consistent set of assignees')
 
 export const choreDaySchema = z.object({ date: isoDate })
-export const choreCheckSchema = z.object({ choreId: id, date: isoDate })
+export const choreCheckSchema = z.object({ choreId: id, date: isoDate, personId: id.optional() })
+export const starBalanceSchema = z.object({ personId: id, balance: z.number().int().min(0).max(1_000_000) })
 
 export const rewardCreateSchema = z.object({
   title: z.string().trim().min(1).max(120),
