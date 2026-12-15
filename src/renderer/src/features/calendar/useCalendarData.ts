@@ -38,7 +38,8 @@ export interface CalendarData {
 }
 
 export function useCalendarData(range: DateRange): CalendarData {
-  const { data: occurrences, isLoading } = useOccurrences(range)
+  const { data: occurrences, isLoading: pending, isPlaceholderData } = useOccurrences(range)
+  const isLoading = pending || isPlaceholderData
   const { data: people } = usePeople()
   const { data: calendars } = useCalendars()
   const hiddenPeople = useUi((s) => s.hiddenPeople)

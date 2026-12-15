@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { DateTime } from 'luxon'
 import type { EditScope, EventPatch, OccurrenceDto, RecurrenceInput } from '@shared/types'
 import { describeRecurrence } from '@shared/recurrence/build'
+import { localMinuteInstant } from '@shared/calendarLayout'
 import { useCalendars, useEventDetail, useEventMutations, usePeople, useSettings } from '../../api/hooks'
 import { useUi, ZONE, type EditorState } from '../../stores/uiStore'
 import { BigButton, Dialog, FieldLabel, Sheet, Toggle } from '../../components/ui'
@@ -51,9 +52,7 @@ function formTimes(form: FormState): { start: string; end: string } {
     const endDay = DateTime.fromISO(form.endDate < form.date ? form.date : form.endDate, { zone: ZONE })
     return { start: start.toUTC().toISO()!, end: endDay.plus({ days: 1 }).startOf('day').toUTC().toISO()! }
   }
-  const start = day.startOf('day').plus({ minutes: form.startMin })
-  const end = day.startOf('day').plus({ minutes: form.endMin })
-  return { start: start.toUTC().toISO()!, end: end.toUTC().toISO()! }
+  return { start: localMinuteInstant(form.date, form.startMin, ZONE), end: localMinuteInstant(form.date, form.endMin, ZONE) }
 }
 
 export function EventEditor() {
@@ -86,8 +85,8 @@ function EditorSheet({ editor, onClose }: { editor: Exclude<EditorState, { mode:
         allDay: false,
         date: editor.date,
         endDate: editor.date,
-        startMin: 9 * 60,
-        endMin: 10 * 60,
+        startMin: editor.minute ?? 9 * 60,
+        endMin: Math.min(1440, (editor.minute ?? 9 * 60) + 60),
         location: '',
         recurrence: null
       }

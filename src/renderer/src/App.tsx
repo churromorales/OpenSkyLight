@@ -4,6 +4,7 @@ import { useTheme } from './lib/useTheme'
 import { useUi } from './stores/uiStore'
 import { HomeView } from './features/home/HomeView'
 import { Header, Fab } from './features/shell/Header'
+import { Sidebar } from './features/shell/Sidebar'
 import { Toasts } from './features/shell/Toasts'
 import { UpdateBanner } from './features/shell/UpdateBanner'
 import { WeekView } from './features/calendar/WeekView'
@@ -40,9 +41,11 @@ export default function App() {
   }, [settings])
 
   return (
-    <div className="flex h-full flex-col" data-app-ready={ready ? 'true' : undefined}>
-      <Header />
-      <main className="min-h-0 flex-1">
+    <div className="flex h-full" data-app-ready={ready ? 'true' : undefined}>
+      <Sidebar />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Header />
+        <main className="min-h-0 min-w-0 flex-1">
         {view === 'home' && <HomeView />}
         {view === 'week' && <WeekView />}
         {view === 'day' && <DayView />}
@@ -50,7 +53,8 @@ export default function App() {
         {view === 'agenda' && <AgendaView />}
         {view === 'chores' && <ChoresView />}
         {view === 'lists' && <ListsView />}
-      </main>
+        </main>
+      </div>
       {view !== 'chores' && view !== 'lists' && view !== 'home' && <Fab />}
       <EventEditor />
       <SettingsSheet />

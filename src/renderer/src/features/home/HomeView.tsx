@@ -166,7 +166,7 @@ export function HomeView() {
           type="button"
           aria-label="Customize home screen"
           onClick={enterEdit}
-          className="pressable fixed bottom-7 left-7 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-card text-ink-soft shadow-float"
+          className="pressable fixed bottom-7 left-28 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-card text-ink-soft shadow-float"
         >
           <PencilIcon size={22} />
         </button>

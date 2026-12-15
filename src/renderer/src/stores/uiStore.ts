@@ -6,7 +6,7 @@ export const ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
 
 export type EditorState =
   | { mode: 'closed' }
-  | { mode: 'create'; date: string }
+  | { mode: 'create'; date: string; minute?: number }
   | { mode: 'edit'; occurrence: OccurrenceDto }
 
 interface UiState {
@@ -22,7 +22,7 @@ interface UiState {
   goToday(): void
   step(direction: 1 | -1): void
   togglePerson(id: string): void
-  openCreate(date?: string): void
+  openCreate(date?: string, minute?: number): void
   openEdit(occurrence: OccurrenceDto): void
   closeEditor(): void
   setSettingsOpen(open: boolean): void
@@ -58,7 +58,7 @@ export const useUi = create<UiState>((set, get) => ({
         ? s.hiddenPeople.filter((p) => p !== id)
         : [...s.hiddenPeople, id]
     })),
-  openCreate: (date) => set({ editor: { mode: 'create', date: date ?? get().focusedDate } }),
+  openCreate: (date, minute) => set({ editor: { mode: 'create', date: date ?? get().focusedDate, minute } }),
   openEdit: (occurrence) => set({ editor: { mode: 'edit', occurrence } }),
   closeEditor: () => set({ editor: { mode: 'closed' } }),
   setSettingsOpen: (settingsOpen) => set({ settingsOpen })

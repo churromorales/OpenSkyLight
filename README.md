@@ -99,6 +99,20 @@ which seeds demo data through the app's real IPC layer — so they stay honest.
   your weather location (no network), falling back to 7pm–7am without one.
   Settings → General → Appearance also offers always-Light / always-Dark.
 
+### Calendar layout
+
+**Week** and **Day** show a scrollable hour grid. Events sit at their start times,
+use their durations for height, and appear side by side when they overlap.
+Pastel fills identify the assigned family member; shared events use diagonal
+color bands and avatar badges. All-day events and day headings stay visible
+while scrolling. Tap an empty time slot to create an event at that time, or tap
+an event to edit it.
+
+The layout is sized for a **15-inch 1920×1080 touchscreen**, with larger text
+and touch controls at that resolution. Smaller windows retain readable columns
+and allow horizontal scrolling. Home, Calendar, Chores, Lists, and Settings are
+on the left; Day/Week/Month/Agenda controls and named family filters are at the top.
+
 ### Playful profile avatars
 
 Open **Settings → Family**, choose a person, and tap **Customize avatar**.

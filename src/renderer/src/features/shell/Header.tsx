@@ -3,11 +3,12 @@ import { DateTime } from 'luxon'
 import { usePeople, useSettings } from '../../api/hooks'
 import { useUi, ZONE } from '../../stores/uiStore'
 import { SegmentedControl, IconButton } from '../../components/ui'
-import { ChevronLeftIcon, ChevronRightIcon, GearIcon, PlusIcon } from '../../components/icons'
+import { ChevronLeftIcon, ChevronRightIcon, PlusIcon } from '../../components/icons'
 import { WeatherButton } from '../weather/WeatherHeader'
 import { textOn } from '../../lib/format'
 import { AvatarFace } from '../../components/AvatarFace'
 import type { CalendarViewKind } from '@shared/types'
+import { pastelColor } from '@shared/calendarLayout'
 
 function useNow(): DateTime {
   const [now, setNow] = useState(() => DateTime.now().setZone(ZONE))
@@ -44,29 +45,28 @@ export function Header() {
   const goToday = useUi((s) => s.goToday)
   const hiddenPeople = useUi((s) => s.hiddenPeople)
   const togglePerson = useUi((s) => s.togglePerson)
-  const setSettingsOpen = useUi((s) => s.setSettingsOpen)
   const weekStartsOn = settings?.weekStartsOn ?? 0
   const timeFormat = settings?.timeFormat ?? '12h'
   return (
-    <header className="flex items-center gap-2 px-4 pt-5 pb-4 min-[1500px]:gap-3 min-[1500px]:px-5">
+    <header className="calendar-app-header">
       {/* Today + a big clock (the header is the only clock since the home
           screen dropped its clock tile); scales down so everything still
           fits on 1280-wide displays */}
-      <button type="button" onClick={goToday} className="pressable flex shrink-0 items-center gap-3 text-left min-[1500px]:gap-4">
+      <button type="button" onClick={goToday} aria-label="Go to today" className="pressable flex min-h-12 shrink-0 items-center gap-3 text-left">
         <div>
-          <div className="font-display text-[2.05rem] leading-none font-semibold tracking-tight min-[1500px]:text-[2.6rem]">
+          <div className="font-display text-2xl leading-none font-semibold tracking-tight">
             {now.toFormat('cccc')}
           </div>
-          <div className="mt-1 text-base font-bold text-ink-soft min-[1500px]:text-lg">{now.toFormat('LLLL d')}</div>
+          <div className="mt-1 text-sm font-bold text-ink-soft">{now.toFormat('LLLL d')}</div>
         </div>
         <div className="w-px self-stretch bg-ink-faint/30" />
-        <div className="font-display text-[2.05rem] leading-none font-semibold tracking-tight tabular-nums min-[1500px]:text-[3.1rem]">
+        <div className="text-2xl leading-none font-bold tracking-tight tabular-nums">
           {timeFormat === '24h' ? (
             now.toFormat('HH:mm')
           ) : (
             <>
               {now.toFormat('h:mm')}
-              <span className="ml-1 text-lg font-bold text-ink-soft min-[1500px]:ml-1.5 min-[1500px]:text-2xl">
+              <span className="ml-1 text-sm font-bold text-ink-soft">
                 {now.toFormat('a').toLowerCase()}
               </span>
             </>
@@ -80,7 +80,7 @@ export function Header() {
 
       {/* person filter: compact avatar circles, never clipped (overlap when the family is large) */}
       {people.length > 0 && (
-        <div className={`flex shrink-0 items-center ${people.length >= 4 ? '-space-x-2' : 'gap-1.5'}`}>
+        <div className="order-last flex w-full flex-wrap items-center gap-2" role="group" aria-label="Family filters">
           {people.map((p) => {
             const hidden = hiddenPeople.includes(p.id)
             return (
@@ -90,12 +90,15 @@ export function Header() {
                 aria-label={`${hidden ? 'Show' : 'Hide'} ${p.name}`}
                 title={p.name}
                 onClick={() => togglePerson(p.id)}
-                className={`pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ring-2 ring-paper transition-all ${
-                  hidden ? 'opacity-35 grayscale' : 'shadow-card'
+                className={`pressable flex min-h-12 shrink-0 items-center gap-2 rounded-full border px-2 pr-4 text-sm font-extrabold transition-all ${
+                  hidden ? 'opacity-40 grayscale' : ''
                 }`}
-                style={{ backgroundColor: p.color, color: textOn(p.color) }}
+                style={{ backgroundColor: pastelColor(p.color), borderColor: hidden ? 'transparent' : p.color, color: '#263445' }}
               >
-                <AvatarFace person={p} />
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs" style={{ backgroundColor: p.color, color: textOn(p.color) }}>
+                  <AvatarFace person={p} />
+                </span>
+                <span>{p.name}</span>
               </button>
             )
           })}
@@ -121,23 +124,18 @@ export function Header() {
         </div>
       )}
 
+      <div className="calendar-view-controls">
       <SegmentedControl
         value={view}
         onChange={setView}
         options={[
-          { value: 'home', label: 'Home' },
           { value: 'day', label: 'Day' },
           { value: 'week', label: 'Week' },
           { value: 'month', label: 'Month' },
           { value: 'agenda', label: 'Agenda' },
-          { value: 'chores', label: 'Chores' },
-          { value: 'lists', label: 'Lists' }
         ]}
       />
-
-      <IconButton label="Settings" onClick={() => setSettingsOpen(true)}>
-        <GearIcon size={26} />
-      </IconButton>
+      </div>
     </header>
   )
 }
@@ -149,7 +147,7 @@ export function Fab() {
       type="button"
       aria-label="Add event"
       onClick={() => openCreate()}
-      className="pressable fixed right-7 bottom-7 z-30 flex h-18 w-18 items-center justify-center rounded-full bg-ember text-white shadow-float hover:bg-ember-deep"
+      className="pressable fixed right-7 bottom-20 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-ember text-white shadow-float hover:bg-ember-deep"
     >
       <PlusIcon size={32} />
     </button>
