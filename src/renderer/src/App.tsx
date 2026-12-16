@@ -41,7 +41,7 @@ export default function App() {
   }, [settings])
 
   return (
-    <div className="flex h-full" data-app-ready={ready ? 'true' : undefined}>
+    <div className="flex h-full" style={{ paddingBottom: 'var(--osk-height, 0px)' }} data-app-ready={ready ? 'true' : undefined}>
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
         <Header />

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { create } from 'zustand'
 import Keyboard from 'react-simple-keyboard'
 import 'react-simple-keyboard/build/css/index.css'
@@ -50,9 +50,17 @@ export function OskInput({
   const id = useId()
   const valRef = useRef(value)
   const cbRef = useRef(onChange)
+  const blurTimer = useRef<number | undefined>(undefined)
   valRef.current = value
   cbRef.current = onChange
   const { open, bump, target } = useOsk()
+
+  // The input owns its keyboard session. Unrelated dialogs mounting or closing
+  // must not dismiss it, and removing this input must not leave a stale target.
+  useEffect(() => () => {
+    window.clearTimeout(blurTimer.current)
+    useOsk.getState().closeIf(id)
+  }, [id])
 
   return (
     <input
@@ -62,13 +70,14 @@ export function OskInput({
       value={value}
       placeholder={placeholder}
       autoFocus={autoFocus}
-      onFocus={(e) => {
+      onFocus={() => {
+        window.clearTimeout(blurTimer.current)
         open({ id, inputMode, get: () => valRef.current, set: (v) => cbRef.current(v) })
-        e.target.scrollIntoView({ block: 'center', behavior: 'smooth' })
       }}
       onBlur={() => {
-        // keyboard keys preventDefault on mousedown, so blur means a real tap elsewhere
-        window.setTimeout(() => useOsk.getState().closeIf(id), 150)
+        // Let the outside tap finish before closing and reflowing the form.
+        // Refocusing this input cancels its pending dismissal.
+        blurTimer.current = window.setTimeout(() => useOsk.getState().closeIf(id), 150)
       }}
       onChange={(e) => {
         onChange(e.target.value)
@@ -107,32 +116,55 @@ const DISPLAY = {
 /** Bottom-anchored on-screen keyboard, shown whenever an OskInput has focus. */
 export function OskTray() {
   const { target, close, echo } = useOsk()
+  const isOpen = target !== null
+  const trayRef = useRef<HTMLDivElement>(null)
   const keyboardRef = useRef<{ setInput: (v: string) => void } | null>(null)
   const [layout, setLayout] = useState<'default' | 'shift' | 'numbers'>('default')
+
+  // Reserve the actual tray height so sheets and the main view can scroll
+  // fields and action buttons fully above the keyboard.
+  useLayoutEffect(() => {
+    const tray = trayRef.current
+    if (!isOpen || !tray) return
+    const root = document.documentElement
+    const measure = (): void => {
+      root.style.setProperty('--osk-height', `${tray.getBoundingClientRect().height}px`)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(tray)
+    const frame = requestAnimationFrame(() => {
+      if (document.activeElement instanceof HTMLInputElement) {
+        document.activeElement.scrollIntoView({ block: 'nearest' })
+      }
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      root.style.removeProperty('--osk-height')
+    }
+  }, [isOpen])
 
   useEffect(() => {
     if (target) keyboardRef.current?.setInput(target.get())
     setLayout(target?.inputMode === 'numeric' ? 'numbers' : 'default')
   }, [target?.id, echo, target])
 
-  // Any tap that is neither on the keyboard nor on a text input dismisses the
-  // tray. Listen to `click` (not pointerdown): closing earlier would reflow the
-  // dialog mid-gesture and the tap would land on the moved layout.
-  useEffect(() => {
-    if (!target) return
-    const onClick = (e: MouseEvent): void => {
-      const el = e.target as HTMLElement | null
-      if (el?.closest('.osl-osk-tray') || el?.tagName === 'INPUT') return
-      close()
-    }
-    document.addEventListener('click', onClick, true)
-    return () => document.removeEventListener('click', onClick, true)
-  }, [target, close])
-
   if (!target) return null
 
   return (
-    <div className="osl-osk-tray fixed inset-x-0 bottom-0 z-[60] border-t border-line bg-paper/95 px-3 pt-3 pb-4 shadow-float backdrop-blur-md">
+    <div
+      ref={trayRef}
+      className="osl-osk-tray fixed inset-x-0 bottom-0 z-[60] border-t border-line bg-paper/95 px-3 pt-3 pb-4 shadow-float backdrop-blur-md"
+      onClick={(event) => {
+        // Keys fire on pointerdown. Wait until click to remove the tray so
+        // the same touch cannot land on Save/Cancel underneath it.
+        if ((event.target as HTMLElement).closest('[data-skbtn="{done}"]')) {
+          ;(document.activeElement as HTMLElement | null)?.blur()
+          close()
+        }
+      }}
+    >
       <div className="mx-auto max-w-4xl">
         <Keyboard
           keyboardRef={(r) => (keyboardRef.current = r)}
@@ -147,10 +179,7 @@ export function OskTray() {
             if (button === '{shift}') setLayout((l) => (l === 'shift' ? 'default' : 'shift'))
             else if (button === '{numbers}') setLayout('numbers')
             else if (button === '{abc}') setLayout('default')
-            else if (button === '{done}') {
-              ;(document.activeElement as HTMLElement | null)?.blur()
-              close()
-            } else if (layout === 'shift') setLayout('default')
+            else if (button !== '{done}' && layout === 'shift') setLayout('default')
           }}
         />
       </div>

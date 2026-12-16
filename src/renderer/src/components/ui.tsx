@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { XIcon } from './icons'
 import { useOsk } from './Osk'
 
@@ -112,21 +112,18 @@ export function Sheet({
   title?: string
   wide?: boolean
 }) {
-  // when the on-screen keyboard is up, pad the sheet so bottom controls stay reachable
-  const oskOpen = useOsk((s) => s.target !== null)
-  // the keyboard must never outlive the sheet that hosts its input
-  useEffect(() => {
-    if (!open) useOsk.getState().close()
-    return () => useOsk.getState().close()
-  }, [open])
   if (!open) return null
   return (
     <div className="fixed inset-0 z-40">
       <div className="animate-fade-in absolute inset-0 bg-ink/35 backdrop-blur-[3px]" onClick={onClose} />
       <div
-        className={`animate-sheet-up absolute inset-x-0 bottom-0 mx-auto max-h-[94vh] w-full ${
+        className={`animate-sheet-up absolute inset-x-0 mx-auto w-full ${
           wide ? 'max-w-5xl' : 'max-w-2xl'
-        } overflow-y-auto rounded-t-3xl bg-card p-6 shadow-float ${oskOpen ? 'pb-80' : ''}`}
+        } overflow-y-auto rounded-t-3xl bg-card p-6 shadow-float`}
+        style={{
+          bottom: 'var(--osk-height, 0px)',
+          maxHeight: 'calc(94dvh - var(--osk-height, 0px))'
+        }}
       >
         {title && (
           <div className="mb-4 flex items-center justify-between">
@@ -157,19 +154,16 @@ export function Dialog({
 }) {
   // shift above the on-screen keyboard while an input inside is focused
   const oskOpen = useOsk((s) => s.target !== null)
-  // the keyboard must never outlive the dialog that hosts its input
-  useEffect(() => {
-    if (!open) useOsk.getState().close()
-    return () => useOsk.getState().close()
-  }, [open])
   if (!open) return null
   return (
-    <div className={`fixed inset-0 z-50 flex justify-center p-6 ${oskOpen ? 'items-start pt-4' : 'items-center'}`}>
+    <div
+      className={`fixed inset-0 z-50 flex justify-center p-6 ${oskOpen ? 'items-start pt-4' : 'items-center'}`}
+      style={{ bottom: 'var(--osk-height, 0px)' }}
+    >
       <div className="animate-fade-in absolute inset-0 bg-ink/35 backdrop-blur-[3px]" onClick={onClose} />
       <div
-        className={`animate-pop relative w-full ${wide ? 'max-w-4xl' : 'max-w-md'} overflow-y-auto rounded-3xl bg-card p-6 shadow-float ${
-          oskOpen ? 'max-h-[52vh]' : 'max-h-[90vh]'
-        }`}
+        className={`animate-pop relative w-full ${wide ? 'max-w-4xl' : 'max-w-md'} overflow-y-auto rounded-3xl bg-card p-6 shadow-float`}
+        style={{ maxHeight: 'calc(90dvh - var(--osk-height, 0px))' }}
       >
         {title && <h3 className="font-display mb-4 text-2xl font-semibold">{title}</h3>}
         {children}

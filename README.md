@@ -92,7 +92,10 @@ which seeds demo data through the app's real IPC layer — so they stay honest.
   ranges supported), the display power-save blocker is released so the OS can
   power the panel down, and a tap wakes it for five minutes
 - Launch-on-startup toggle, single-instance lock, crash auto-relaunch
-- Built-in on-screen keyboard (no reliance on the Windows touch keyboard)
+- Built-in on-screen keyboard: tap a text field to type with letters, Shift,
+  numbers, symbols, and backspace; tap **Done** or outside the field to dismiss.
+  Forms stay above the keyboard, and numeric fields open on the number layout
+  (no reliance on the Windows touch keyboard).
 - Warm "paper planner" visual design (Fraunces + Nunito, linen + ember palette)
 - **Dark mode that follows the sun**: by default the display switches to a warm
   dark palette at sunset and back at sunrise — sun times computed locally from
