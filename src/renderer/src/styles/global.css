@@ -414,3 +414,140 @@ body::before {
   background: var(--color-paper-deep);
   font-size: 15px;
 }
+
+/* A little kitchen clock: a colorful dial, with quiet controls around it. */
+.timer-header-button {
+  display: flex;
+  min-height: 52px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid #96c6b8;
+  border-radius: 18px;
+  background: #e0eee7;
+  padding: 6px 15px;
+  color: #246d63;
+  font-size: 18px;
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+}
+.timer-header-button:hover { background: #cfe6dc; }
+.timer-header-active { background: var(--color-card); }
+.timer-header-count { border-radius: 50%; background: #329c9520; padding: 3px 6px; font-size: 12px; }
+.timer-header-pause { font-size: 14px; }
+.timer-header-ringing { border-color: var(--color-ember); color: var(--color-ember-deep); }
+.dark .timer-header-button { border-color: #3a6d60; background: #233c32; color: #99d3bf; }
+.dark .timer-header-button:hover { background: #2c4b3d; }
+.timer-header-button:focus-visible,
+.timer-panel button:focus-visible,
+.timer-finished-notice button:focus-visible,
+.timer-volume input:focus-visible { outline: 3px solid #329c95; outline-offset: 3px; }
+
+.timer-panel-layer { position: fixed; inset: 0; z-index: 55; }
+.timer-panel-backdrop { position: absolute; inset: 0; background: #191e1a50; backdrop-filter: blur(4px); }
+.timer-panel {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: min(100% - 32px, 980px);
+  max-height: calc(100dvh - 32px - var(--osk-height, 0px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-line);
+  border-radius: 28px;
+  background: var(--color-card);
+  box-shadow: var(--shadow-float);
+  animation: timer-panel-in 180ms ease-out;
+}
+.timer-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 28px 14px; border-bottom: 1px solid var(--color-line); }
+.timer-panel-heading h2 { font-family: var(--font-display); font-size: 33px; font-weight: 650; line-height: 1.2; }
+.timer-panel-heading p { margin-top: 4px; font-size: 14px; font-weight: 650; color: var(--color-ink-soft); }
+.timer-close { display: flex; width: 48px; height: 48px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 50%; background: var(--color-paper-deep); }
+.timer-panel-body { display: grid; grid-template-columns: minmax(280px, .85fr) minmax(0, 1.15fr); }
+.timer-countdown-column { display: flex; min-width: 0; flex-direction: column; align-items: center; padding: 25px 22px; background: var(--color-paper); }
+.timer-setup-column { display: flex; min-width: 0; flex-direction: column; gap: 10px; padding: 20px 24px; }
+.timer-setup-column h3 { font-size: 17px; font-weight: 850; }
+.timer-featured-label { max-width: 100%; overflow-wrap: anywhere; margin: 10px 0 20px; font-size: 22px; font-weight: 800; text-align: center; }
+.timer-empty-hint { max-width: 220px; color: var(--color-ink-soft); font-size: 16px; text-align: center; line-height: 1.7; }
+.timer-dial { position: relative; width: min(100%, 290px); aspect-ratio: 1; flex-shrink: 0; color: var(--timer-accent); }
+.timer-dial > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.timer-dial-track { fill: var(--color-card); stroke: var(--color-line); stroke-width: 13; }
+.timer-dial-progress { fill: none; stroke: var(--timer-accent); stroke-width: 13; stroke-linecap: round; transition: stroke-dasharray 250ms linear, stroke 1s ease; }
+.timer-tick { stroke: var(--color-line); stroke-width: 1.5; }
+.timer-tick-major { stroke: var(--color-ink-faint); stroke-width: 2; }
+.timer-dial-center { position: absolute; inset: 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.timer-dial-symbol { margin-bottom: 8px; font-size: 27px; line-height: 1; }
+.timer-dial-digits { color: var(--color-ink); font-family: var(--font-display); font-size: clamp(36px, 3.3vw, 53px); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -2px; white-space: nowrap; line-height: 1.2; }
+.timer-dial-caption { margin-top: 9px; color: var(--color-ink-soft); font-size: 11px; font-weight: 750; white-space: nowrap; }
+.timer-dial-small { width: 35px; }
+.timer-dial-small .timer-dial-track { fill: none; stroke-width: 17; }
+.timer-dial-small .timer-dial-progress { stroke-width: 17; }
+.timer-dial-ringing { animation: timer-celebrate 1.4s ease-in-out infinite; }
+.timer-running-list { display: flex; width: 100%; flex-direction: column; gap: 10px; }
+.timer-running-card { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid var(--color-line); border-radius: 18px; background: var(--color-card); padding: 12px; }
+.timer-running-card-done { border-color: var(--color-ember); }
+.timer-running-info { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.timer-running-name { overflow-wrap: anywhere; font-size: 14px; font-weight: 850; }
+.timer-running-time { font-family: var(--font-display); font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.timer-running-sound { color: var(--color-ink-soft); font-size: 11px; font-weight: 700; }
+.timer-running-actions { display: flex; gap: 3px; flex-shrink: 0; }
+.timer-action { display: flex; min-height: 48px; min-width: 48px; align-items: center; justify-content: center; border-radius: 12px; background: var(--color-paper-deep); font-size: 14px; font-weight: 850; }
+.timer-action:disabled { opacity: .4; }
+.timer-presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.timer-presets button { min-height: 49px; border: 1px solid var(--color-line); border-radius: 13px; background: var(--color-paper); font-size: 20px; font-weight: 800; }
+.timer-presets button[aria-pressed="true"] { border-color: #329c95; box-shadow: inset 0 0 0 1px #329c95; }
+.timer-presets span { margin-left: 3px; color: var(--color-ink-soft); font-size: 11px; }
+.timer-duration-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.timer-duration-fields label > span { display: block; margin-bottom: 5px; color: var(--color-ink-soft); font-size: 12px; font-weight: 800; }
+.timer-duration-fields input { font-variant-numeric: tabular-nums; }
+.timer-validation { color: var(--color-ember-deep); font-size: 13px; font-weight: 750; }
+.timer-start, .timer-secondary { display: flex; min-height: 52px; align-items: center; justify-content: center; gap: 10px; border-radius: 15px; padding: 10px 20px; font-size: 17px; font-weight: 850; }
+.timer-start { background: #287f73; color: #fff; }
+.timer-start:hover { background: #226e64; }
+.timer-start:disabled { opacity: .4; }
+.timer-start > span { font-size: 13px; }
+.timer-secondary { background: var(--color-paper-deep); color: var(--color-ink); }
+.timer-sound-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.timer-sound-heading > span { color: var(--color-ink-soft); font-size: 11px; font-weight: 700; }
+.timer-sounds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.timer-sound { display: flex; min-height: 52px; min-width: 0; align-items: stretch; border: 1px solid var(--color-line); border-radius: 13px; background: var(--color-card); }
+.timer-sound-selected { border-color: #329c95; box-shadow: inset 0 0 0 1px #329c95; background: #329c950c; }
+.timer-sound-choice { display: flex; min-width: 0; flex: 1; align-items: center; gap: 7px; border-radius: 12px 0 0 12px; padding: 5px 4px 5px 9px; font-size: 12px; font-weight: 800; text-align: left; }
+.timer-sound-icon { font-size: 22px; }
+.timer-sound-check { margin-left: auto; color: #329c95; font-size: 13px; }
+.timer-sound-preview { width: 48px; flex-shrink: 0; border-left: 1px solid var(--color-line); border-radius: 0 12px 12px 0; color: var(--color-ink-soft); font-size: 12px; }
+.timer-sound-preview:hover { background: var(--color-paper-deep); }
+.timer-volume { display: flex; align-items: center; gap: 12px; margin-top: 3px; font-size: 13px; font-weight: 800; }
+.timer-volume input { width: 100%; min-width: 0; height: 40px; accent-color: #329c95; cursor: pointer; }
+.timer-volume span:last-child { min-width: 42px; text-align: right; color: var(--color-ink-soft); }
+.timer-sound-credits { color: var(--color-ink-soft); font-size: 11px; line-height: 1.7; }
+.timer-sound-credits summary { width: fit-content; cursor: pointer; }
+.timer-sound-credits p { margin-top: 4px; }
+.timer-sound-credits a { text-decoration: underline; text-underline-offset: 2px; }
+.timer-finished-layer { position: fixed; inset: 0; z-index: 110; display: flex; align-items: center; justify-content: center; padding: 24px; background: #15251ed0; backdrop-filter: blur(10px); }
+.timer-finished-notice { width: min(100%, 470px); border-radius: 32px; background: var(--color-card); padding: 38px; box-shadow: var(--shadow-float); text-align: center; }
+.timer-finished-burst { display: flex; width: 112px; height: 112px; align-items: center; justify-content: center; margin: 0 auto 20px; border: 2px dashed #329c95; border-radius: 50%; background: #329c9510; font-size: 60px; animation: timer-celebrate 1.4s ease-in-out infinite; }
+.timer-finished-notice h2 { font-family: var(--font-display); font-size: 49px; font-weight: 600; }
+.timer-finished-notice p { margin: 6px 0; overflow-wrap: anywhere; font-size: 25px; font-weight: 800; }
+.timer-finished-detail { color: var(--color-ink-soft); font-size: 14px; }
+.timer-finished-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 30px; }
+@keyframes timer-panel-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes timer-celebrate { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@media (max-width: 700px) {
+  .timer-panel { top: 8px; right: 8px; width: calc(100% - 16px); max-height: calc(100dvh - 16px - var(--osk-height, 0px)); }
+  .timer-panel-body { grid-template-columns: 1fr; }
+  .timer-panel-heading { padding: 18px; }
+  .timer-panel-heading p { display: none; }
+  .timer-countdown-column { padding: 14px 18px; }
+  .timer-countdown-column > .timer-dial { width: 210px; }
+  .timer-dial-digits { font-size: 39px; }
+  .timer-dial-caption { font-size: 9px; }
+  .timer-featured-label { margin: 0 0 10px; }
+  .timer-empty-hint { display: none; }
+  .timer-setup-column { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timer-panel, .timer-dial-ringing, .timer-finished-burst { animation: none; }
+  .timer-dial-progress { transition: none; }
+}

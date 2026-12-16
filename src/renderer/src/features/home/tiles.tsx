@@ -19,7 +19,8 @@ import { useCalendarData } from '../calendar/useCalendarData'
 import { useKioskState } from '../../stores/kioskStore'
 import { useTimers } from '../../stores/timerStore'
 import { formatDuration } from '@shared/timer'
-import { startAlarm, stopAlarm } from '../../lib/alarm'
+import { unlockAudio } from '../../lib/alarm'
+import { isRinging, remainingSeconds } from '@shared/countdown'
 import { weatherIcon } from '../weather/WeatherHeader'
 import { SLOT_META } from '../meals/Meals'
 import { ZONE } from '../../stores/uiStore'
@@ -369,13 +370,6 @@ export function TimerTile({ compact }: TileProps) {
     return () => clearInterval(t)
   }, [])
 
-  const anyRinging = timers.some((t) => now >= t.endsAt)
-  useEffect(() => {
-    if (!anyRinging) return
-    startAlarm()
-    return () => stopAlarm()
-  }, [anyRinging])
-
   const preset = (sec: number): string => (sec >= 60 ? `${sec / 60}m` : `${sec}s`)
 
   return (
@@ -388,7 +382,7 @@ export function TimerTile({ compact }: TileProps) {
             key={sec}
             type="button"
             aria-label={`Start a ${preset(sec)} timer`}
-            onClick={() => add(sec)}
+            onClick={() => { unlockAudio(); add(sec) }}
             className="pressable rounded-lg bg-paper-deep px-2.5 py-1 text-sm font-extrabold text-ink-soft"
           >
             {preset(sec)}
@@ -403,8 +397,8 @@ export function TimerTile({ compact }: TileProps) {
       ) : (
         <div className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto">
           {timers.map((t) => {
-            const remaining = Math.max(0, Math.ceil((t.endsAt - now) / 1000))
-            const ringing = remaining <= 0
+            const remaining = remainingSeconds(t, now)
+            const ringing = isRinging(t, now)
             const pct = Math.min(100, Math.max(0, (1 - remaining / t.durationSec) * 100))
             return (
               <div
@@ -420,7 +414,7 @@ export function TimerTile({ compact }: TileProps) {
                     </span>
                   )}
                   <span className={`block font-display tabular-nums ${compact ? 'text-xl' : 'text-2xl'} leading-none`}>
-                    {ringing ? 'Done!' : formatDuration(remaining)}
+                    {ringing ? 'Done!' : `${t.pausedRemainingMs !== undefined ? 'Ⅱ ' : ''}${formatDuration(remaining)}`}
                   </span>
                   {!ringing && !compact && (
                     <span className="mt-1 block h-1 overflow-hidden rounded-full bg-paper-deep">

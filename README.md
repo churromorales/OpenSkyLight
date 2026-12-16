@@ -116,6 +116,26 @@ and touch controls at that resolution. Smaller windows retain readable columns
 and allow horizontal scrolling. Home, Calendar, Chores, Lists, and Settings are
 on the left; Day/Week/Month/Agenda controls and named family filters are at the top.
 
+### Visual timers
+
+Tap **Timer** at the top right of any screen. Pick a preset or enter hours,
+minutes, and seconds, optionally name it, then tap **Start timer**. A colorful
+dial shows the time remaining; pause, resume, add a minute, or run several
+timers at once. The header keeps the next countdown visible between screens.
+
+Choose **Gentle rings**, **Wind chimes**, **Kitchen bell**, **Arcade**, **Fart**,
+**Dog bark**, **Cat meow**, or **Duck quack**. Tap a sound's play button to
+preview it and adjust **Volume**; your choices are remembered for future
+timers. Every sound works offline.
+
+The fart, cat, dog, and duck options use real recordings, with credits available
+in the sound picker. Classic rings, chimes, and arcade tones are generated locally.
+
+When time is up, the chosen sound repeats and an alert appears over any screen,
+including the screensaver. Tap **Stop** or **Run again**. Timers and their
+individual sounds survive reloads, including paused timers. The optional Home
+timer tile shares the same timers.
+
 ### Playful profile avatars
 
 Open **Settings → Family**, choose a person, and tap **Customize avatar**.

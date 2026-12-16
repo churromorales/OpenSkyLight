@@ -54,7 +54,7 @@ try {
   await page.screenshot({ path: 'shots/timer-ringing.png' })
 
   // dismiss it → the row clears
-  await page.getByLabel(/Dismiss/).click()
+  await page.getByRole('alertdialog', { name: 'Time’s up!', exact: true }).getByRole('button', { name: 'Stop', exact: true }).click()
   await page.waitForSelector('[data-tile-type="timer"] >> text=Done!', { state: 'detached', timeout: 5000 })
 
   console.log('TIMER E2E PASS: tile added, preset counts down, persists across reload, rings, dismisses')

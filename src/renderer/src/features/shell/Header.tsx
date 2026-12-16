@@ -9,6 +9,7 @@ import { textOn } from '../../lib/format'
 import { AvatarFace } from '../../components/AvatarFace'
 import type { CalendarViewKind } from '@shared/types'
 import { pastelColor } from '@shared/calendarLayout'
+import { TimerControl } from '../timer/TimerControl'
 
 function useNow(): DateTime {
   const [now, setNow] = useState(() => DateTime.now().setZone(ZONE))
@@ -136,6 +137,7 @@ export function Header() {
         ]}
       />
       </div>
+      <TimerControl />
     </header>
   )
 }

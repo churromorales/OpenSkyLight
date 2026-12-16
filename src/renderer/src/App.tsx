@@ -17,6 +17,7 @@ import { EventEditor } from './features/calendar/EventEditor'
 import { SettingsSheet } from './features/settings/SettingsSheet'
 import { KioskOverlays } from './features/kiosk/KioskOverlays'
 import { OskTray } from './components/Osk'
+import { TimerRuntime } from './features/timer/TimerControl'
 
 export default function App() {
   usePushInvalidation()
@@ -62,6 +63,7 @@ export default function App() {
       <Toasts />
       <UpdateBanner />
       <KioskOverlays />
+      <TimerRuntime />
     </div>
   )
 }
