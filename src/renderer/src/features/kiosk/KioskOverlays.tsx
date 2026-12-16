@@ -24,7 +24,8 @@ function ScreensaverOverlay({ onDismiss }: { onDismiss: () => void }) {
   const { data: photos = [] } = useQuery({
     queryKey: ['screensaverPhotos'],
     queryFn: () => ipcInvoke('screensaver:listPhotos', undefined),
-    staleTime: 60_000
+    staleTime: 60_000,
+    refetchInterval: 60_000
   })
   const { data: settings } = useSettings()
   const [index, setIndex] = useState(0)

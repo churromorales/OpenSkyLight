@@ -28,6 +28,7 @@ import type { RssService } from '../services/rssService'
 import type { CameraService } from '../services/cameraService'
 import type { BirdNetService } from '../services/birdnetService'
 import type { CompanionServer } from '../companion/companionServer'
+import type { GooglePhotosService } from '../services/googlePhotosService'
 
 export interface Services {
   settings: SettingsService
@@ -51,6 +52,7 @@ export interface Services {
   camera: CameraService
   birdnet: BirdNetService
   companion: CompanionServer
+  googlePhotos: GooglePhotosService
 }
 
 /**
@@ -80,6 +82,12 @@ const PARENT_GATED: Set<IpcChannel> = new Set([
   'rewards:delete',
   'rewards:grant',
   'screensaver:pickFolder',
+  'screensaver:googlePhotosStatus',
+  'screensaver:googlePhotosCredentials',
+  'screensaver:googlePhotosConnect',
+  'screensaver:googlePhotosCancel',
+  'screensaver:googlePhotosDisconnect',
+  'screensaver:googlePhotosRefresh',
   'camera:add',
   'camera:remove',
   'companion:issueToken',
@@ -304,6 +312,12 @@ export function buildChannelTable(services: Services): ChannelTable {
 
   handle('screensaver:pickFolder', null, () => services.kiosk.pickFolder())
   handle('screensaver:listPhotos', null, () => services.kiosk.listPhotos())
+  handle('screensaver:googlePhotosStatus', null, () => services.googlePhotos.status())
+  handle('screensaver:googlePhotosCredentials', s.googlePhotosCredentialsSchema, (req) => services.googlePhotos.setCredentials(req))
+  handle('screensaver:googlePhotosConnect', null, () => services.googlePhotos.connect())
+  handle('screensaver:googlePhotosCancel', null, () => services.googlePhotos.cancel())
+  handle('screensaver:googlePhotosDisconnect', null, () => services.googlePhotos.disconnect())
+  handle('screensaver:googlePhotosRefresh', null, () => services.googlePhotos.refresh())
   handle('kiosk:previewScreensaver', null, () => services.kiosk.previewScreensaver())
   handle('kiosk:activity', null, () => services.kiosk.reportActivity())
 

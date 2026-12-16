@@ -34,6 +34,7 @@ import { createGoogleSync } from './sync/googleSync'
 import { createOutboxWorker } from './sync/outboxWorker'
 import { createIcsSync } from './sync/icsSync'
 import { createSyncManager } from './sync/scheduler'
+import { createGooglePhotosService } from './services/googlePhotosService'
 
 // Test harnesses point this at a temp dir so smoke runs never touch real data
 if (process.env.OSL_USER_DATA) {
@@ -58,7 +59,9 @@ if (!gotLock) {
 
     const settings = createSettingsService(db)
     const whiteboard = createWhiteboardService(settings)
-    const kiosk = createKiosk({ settings, broadcast })
+    const googlePhotos = createGooglePhotosService(settings, () => broadcast('push:screensaverPhotosChanged', {}))
+    const kiosk = createKiosk({ settings, broadcast, googlePhotos })
+    app.on('will-quit', () => googlePhotos.stop())
     const updater = createUpdater({ broadcast })
     const cameraService = createCameraService(settings)
     app.on('will-quit', () => cameraService.shutdown())
@@ -113,13 +116,15 @@ if (!gotLock) {
       rss: createRssService(),
       camera: cameraService,
       birdnet: createBirdNetService(),
-      companion
+      companion,
+      googlePhotos
     }
     channelTable = buildChannelTable(services)
     registerIpcHandlers(services, channelTable)
     createMainWindow()
     syncManager.start()
     kiosk.start()
+    googlePhotos.start()
     updater.start()
     companion.applySettings()
 

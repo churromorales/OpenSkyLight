@@ -95,7 +95,7 @@ export function useCalendarMutations() {
 export function useSettingsMutation() {
   return useInvalidatingMutation(
     (patch: Partial<AppSettings>) => ipcInvoke('settings:set', { patch }),
-    [['settings'], ['occurrences'], ['weather']]
+    [['settings'], ['occurrences'], ['weather'], ['screensaverPhotos']]
   )
 }
 
@@ -337,6 +337,7 @@ export function usePushInvalidation(): void {
       if (domain === 'events') void queryClient.invalidateQueries({ queryKey: ['occurrences'] })
       else if (domain) void queryClient.invalidateQueries({ queryKey: [domain] })
       if (domain === 'calendars') void queryClient.invalidateQueries({ queryKey: ['occurrences'] })
+      if (domain === 'settings') void queryClient.invalidateQueries({ queryKey: ['screensaverPhotos'] })
       if (domain === 'chores') {
         // chore day views and star balances key off their own roots
         void queryClient.invalidateQueries({ queryKey: ['choresDay'] })
@@ -350,10 +351,15 @@ export function usePushInvalidation(): void {
       const title = (data as { title?: string })?.title ?? 'An event'
       pushToast(`"${title}" was changed elsewhere — showing the latest version`)
     })
+    const offPhotos = window.osl.on('push:screensaverPhotosChanged', () => {
+      void queryClient.invalidateQueries({ queryKey: ['screensaverPhotos'] })
+      void queryClient.invalidateQueries({ queryKey: ['googlePhotosStatus'] })
+    })
     return () => {
       offData()
       offStatus()
       offConflict()
+      offPhotos()
     }
   }, [queryClient, pushToast])
 }

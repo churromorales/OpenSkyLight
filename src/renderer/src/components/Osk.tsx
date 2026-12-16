@@ -35,6 +35,7 @@ export function OskInput({
   onChange,
   placeholder,
   label,
+  type = 'text',
   inputMode = 'text',
   autoFocus,
   className = ''
@@ -43,6 +44,7 @@ export function OskInput({
   onChange: (value: string) => void
   placeholder?: string
   label?: string
+  type?: 'text' | 'password'
   inputMode?: 'text' | 'numeric'
   autoFocus?: boolean
   className?: string
@@ -64,7 +66,7 @@ export function OskInput({
 
   return (
     <input
-      type="text"
+      type={type}
       aria-label={label}
       inputMode={inputMode}
       value={value}

@@ -85,9 +85,9 @@ which seeds demo data through the app's real IPC layer — so they stay honest.
   (see "Companion app" below)
 - **Meal planning**: breakfast/lunch/dinner/snack per day, edited from a tap on
   the meal strip in the Week and Day views
-- **Photo screensaver**: point it at a folder of family photos; after the
-  configured idle time it crossfades through them with a clock overlay (photos
-  are served through a sandbox-safe custom protocol, never direct file access)
+- **Photo screensaver**: show local photos or selected Google Photos albums.
+  After the configured idle time, photos crossfade with a clock overlay.
+  Images are served through the kiosk's sandbox-safe photo protocol.
 - **Sleep schedule**: the screen goes dark on a nightly window (overnight
   ranges supported), the display power-save blocker is released so the OS can
   power the panel down, and a tap wakes it for five minutes
@@ -211,6 +211,24 @@ How it works and what to know:
 - Away-from-home access: run [Tailscale](https://tailscale.com) on the kiosk
   and your phone and it works from anywhere, unchanged. (Traffic on your LAN is
   plain HTTP — fine for a home network, which is the threat model here.)
+
+### Google Photos screensaver
+
+1. In Google Cloud, create a project and enable the **Google Photos Ambient API**.
+2. Configure the OAuth consent screen. For a personal test installation, use
+   External and add your Google account as a test user.
+3. Create an OAuth client with application type **TVs and Limited Input devices**.
+4. On the display, open **Settings → General → Photo screensaver → Google Photos**.
+   Enter the client ID, client secret, and a display name, then save.
+5. Tap **Connect Google Photos**, scan the displayed QR code with your phone,
+   sign in, and choose the albums to show on the display.
+
+The Ambient API requires a separate OAuth client from Google Calendar. Google
+requires review before an app can offer this connection to the public; personal
+installations can use their own Cloud project and configured test users. Google
+Photos needs an internet connection. Local folders remain available for offline
+photo slideshows. The display asks Google for a fresh photo list every 15
+minutes and refreshes Google photo URLs before they expire.
 
 ### Connecting Google Calendar
 

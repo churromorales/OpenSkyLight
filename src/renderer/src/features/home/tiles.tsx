@@ -599,7 +599,8 @@ export function PhotoTile({ tile }: TileProps) {
   const { data: photos = [] } = useQuery({
     queryKey: ['screensaverPhotos'],
     queryFn: () => ipcInvoke('screensaver:listPhotos', undefined),
-    staleTime: 60_000
+    staleTime: 60_000,
+    refetchInterval: 60_000
   })
   const [index, setIndex] = useState(0)
   useEffect(() => {
@@ -607,7 +608,7 @@ export function PhotoTile({ tile }: TileProps) {
     const t = setInterval(() => setIndex((i) => (i + 1) % photos.length), 30_000)
     return () => clearInterval(t)
   }, [photos.length])
-  if (photos.length === 0) return <Placeholder>Pick a photo folder in Settings → General</Placeholder>
+  if (photos.length === 0) return <Placeholder>Choose a photo source in Settings → General</Placeholder>
   const src = photos[(index + tile.id.length) % photos.length]
   return (
     <div className="-m-4 h-[calc(100%+2rem)] overflow-hidden">

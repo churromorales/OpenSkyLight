@@ -1,4 +1,5 @@
 import type { WhiteboardDocument } from '../whiteboard'
+import type { GooglePhotosStatus } from '../googlePhotos'
 import type {
   AppSettings,
   CalendarCreateInput,
@@ -174,6 +175,15 @@ export type IpcContract = {
 
   'screensaver:pickFolder': { req: void; res: { folder: string | null } }
   'screensaver:listPhotos': { req: void; res: string[] }
+  'screensaver:googlePhotosStatus': { req: void; res: GooglePhotosStatus }
+  'screensaver:googlePhotosCredentials': {
+    req: { clientId: string; clientSecret: string; displayName: string }
+    res: GooglePhotosStatus
+  }
+  'screensaver:googlePhotosConnect': { req: void; res: GooglePhotosStatus }
+  'screensaver:googlePhotosCancel': { req: void; res: GooglePhotosStatus }
+  'screensaver:googlePhotosDisconnect': { req: void; res: GooglePhotosStatus }
+  'screensaver:googlePhotosRefresh': { req: void; res: GooglePhotosStatus }
   'kiosk:previewScreensaver': { req: void; res: void }
   /** Renderer-reported user activity (throttled); drives idle detection on Linux. */
   'kiosk:activity': { req: void; res: void }

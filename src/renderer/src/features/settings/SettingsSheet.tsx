@@ -42,6 +42,7 @@ import { OskInput } from '../../components/Osk'
 import { PlusIcon } from '../../components/icons'
 import { textOn } from '../../lib/format'
 import QRCode from 'qrcode'
+import { GooglePhotosSettings, useGooglePhotosStatus } from './GooglePhotosSettings'
 
 type Tab = 'family' | 'calendars' | 'chores' | 'general'
 
@@ -1183,6 +1184,8 @@ function hhMmToMinutes(s: string): number {
 function ScreensaverSection() {
   const { data: settings } = useSettings()
   const mutation = useSettingsMutation()
+  const source = settings?.screensaver.source ?? 'local'
+  const photos = useGooglePhotosStatus(source === 'googlePhotos')
   if (!settings) return null
   const ss = settings.screensaver
 
@@ -1196,6 +1199,17 @@ function ScreensaverSection() {
     <div>
       <FieldLabel>Photo screensaver</FieldLabel>
       <div className="flex flex-col gap-3 rounded-2xl bg-paper-deep/50 p-4">
+        <SegmentedControl
+          options={[{ value: 'local', label: 'Local folder' }, { value: 'googlePhotos', label: 'Google Photos' }]}
+          value={source}
+          onChange={(next) => mutation.mutate({ screensaver: { ...ss, source: next } })}
+        />
+        {source === 'googlePhotos' ? (
+          <>
+            {photos.error && <p role="status" className="text-sm font-bold text-ember-deep">{photos.error.message}</p>}
+            <GooglePhotosSettings status={photos.data} />
+          </>
+        ) : (
         <div className="flex items-center gap-3">
           <span className="min-w-0 flex-1 truncate text-base font-bold text-ink-soft">
             {ss.folder ?? 'No photo folder chosen'}
@@ -1208,6 +1222,7 @@ function ScreensaverSection() {
             Choose folder
           </button>
         </div>
+        )}
         <div className="flex items-end gap-6">
           <div>
             <FieldLabel>Starts after (minutes idle)</FieldLabel>
@@ -1221,7 +1236,7 @@ function ScreensaverSection() {
           <div className="flex-1" />
           <BigButton
             variant="ghost"
-            disabled={!ss.folder}
+            disabled={source === 'googlePhotos' ? !photos.data?.photoCount : !ss.folder}
             onClick={() => void ipcInvoke('kiosk:previewScreensaver', undefined)}
           >
             Preview

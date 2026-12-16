@@ -6,6 +6,7 @@ export type MainPushEvents = {
   'push:kioskIdle': { state: 'active' | 'screensaver' }
   'push:sleepState': { sleeping: boolean }
   'push:updateReady': { version: string }
+  'push:screensaverPhotosChanged': Record<string, never>
 }
 
 export type PushChannel = keyof MainPushEvents

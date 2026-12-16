@@ -152,7 +152,11 @@ export const settingsPatchSchema = z.object({
       theme: z.enum(['light', 'dark', 'auto']).optional(),
       weather: z.object({ lat: z.number(), lon: z.number(), label: z.string() }).nullable().optional(),
       sleep: z.object({ enabled: z.boolean(), start: z.string(), end: z.string() }).optional(),
-      screensaver: z.object({ folder: z.string().nullable(), idleMinutes: z.number().int().min(1).max(120) }).optional(),
+      screensaver: z.object({
+        folder: z.string().nullable(),
+        idleMinutes: z.number().int().min(1).max(120),
+        source: z.enum(['local', 'googlePhotos']).optional()
+      }).optional(),
       launchOnStartup: z.boolean().optional(),
       companion: z.object({ enabled: z.boolean(), port: z.number().int().min(1024).max(65535) }).optional()
     })
@@ -165,6 +169,12 @@ export const voidSchema = z.void().or(z.undefined()).or(z.null())
 export const googleCredentialsSchema = z.object({
   clientId: z.string().trim().min(10),
   clientSecret: z.string().trim().min(5)
+})
+
+export const googlePhotosCredentialsSchema = z.object({
+  clientId: z.string().trim().min(10).max(512),
+  clientSecret: z.string().trim().min(5).max(512),
+  displayName: z.string().trim().min(1).max(100)
 })
 
 export const accountIdSchema = z.object({ accountId: id })

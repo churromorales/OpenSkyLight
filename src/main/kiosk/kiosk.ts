@@ -1,12 +1,13 @@
 import { app, dialog, net, powerMonitor, powerSaveBlocker, protocol } from 'electron'
-import { readdirSync } from 'node:fs'
-import { join, resolve, extname } from 'node:path'
+import { lstatSync, readdirSync } from 'node:fs'
+import { basename, join, resolve, extname } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { DateTime } from 'luxon'
 import type { SettingsService } from '../services/settingsService'
 import { isInSleepWindow } from '@shared/sleepWindow'
 import { isLinuxAutostartEnabled, setLinuxAutostart } from './linuxAutostart'
 import { panelOff, panelOn } from './linuxDisplay'
+import type { GooglePhotosService } from '../services/googlePhotosService'
 
 const PHOTO_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp'])
 const IDLE_POLL_MS = 5_000
@@ -14,8 +15,12 @@ const SLEEP_POLL_MS = 5_000
 /** Matches the renderer's tap-to-wake override during the sleep window. */
 const WAKE_OVERRIDE_MS = 5 * 60 * 1000
 
-export function createKiosk(deps: { settings: SettingsService; broadcast: (ch: string, p: unknown) => void }) {
-  const { settings, broadcast } = deps
+export function createKiosk(deps: {
+  settings: SettingsService
+  broadcast: (ch: string, p: unknown) => void
+  googlePhotos?: GooglePhotosService
+}) {
+  const { settings, broadcast, googlePhotos } = deps
   let idleTimer: NodeJS.Timeout | null = null
   let sleepTimer: NodeJS.Timeout | null = null
   let screensaverOn = false
@@ -50,14 +55,28 @@ export function createKiosk(deps: { settings: SettingsService; broadcast: (ch: s
 
   /** Photos are served through osl-photo:// so the sandboxed renderer never touches the filesystem. */
   function registerPhotoProtocol(): void {
-    protocol.handle('osl-photo', (request) => {
+    protocol.handle('osl-photo', async (request) => {
+      const url = new URL(request.url)
+      if (url.hostname === 'google') {
+        if (settings.getAll().screensaver.source !== 'googlePhotos' || !googlePhotos) return new Response('not available', { status: 404 })
+        const key = url.pathname.slice(1)
+        if (!/^[a-f0-9]{64}$/.test(key)) return new Response('not found', { status: 404 })
+        try {
+          const photo = await googlePhotos.getPhoto(key)
+          if (settings.getAll().screensaver.source !== 'googlePhotos') return new Response('not available', { status: 404 })
+          return new Response(new Uint8Array(photo.bytes), {
+            headers: { 'Content-Type': photo.mimeType, 'Cache-Control': 'no-store' }
+          })
+        } catch { return new Response('photo unavailable', { status: 503 }) }
+      }
+      if (url.hostname !== 'photos' || settings.getAll().screensaver.source === 'googlePhotos') return new Response('not available', { status: 404 })
       const folder = settings.getAll().screensaver.folder
       if (!folder) return new Response('no folder', { status: 404 })
-      const url = new URL(request.url)
-      const name = decodeURIComponent(url.pathname.replace(/^\//, ''))
+      let name: string
+      try { name = decodeURIComponent(url.pathname.replace(/^\//, '')) } catch { return new Response('not found', { status: 404 }) }
+      if (basename(name) !== name || !PHOTO_EXTENSIONS.has(extname(name).toLowerCase())) return new Response('forbidden', { status: 403 })
       const full = resolve(join(folder, name))
-      // path-traversal guard: the resolved file must stay inside the folder
-      if (!full.startsWith(resolve(folder))) return new Response('forbidden', { status: 403 })
+      try { if (!lstatSync(full).isFile()) return new Response('forbidden', { status: 403 }) } catch { return new Response('not found', { status: 404 }) }
       return net.fetch(pathToFileURL(full).toString())
     })
   }
@@ -78,11 +97,13 @@ export function createKiosk(deps: { settings: SettingsService; broadcast: (ch: s
   }
 
   function listPhotos(): string[] {
+    if (settings.getAll().screensaver.source === 'googlePhotos') return googlePhotos?.listPhotos() ?? []
     const folder = settings.getAll().screensaver.folder
     if (!folder) return []
     try {
-      return readdirSync(folder)
-        .filter((f) => PHOTO_EXTENSIONS.has(extname(f).toLowerCase()))
+      return readdirSync(folder, { withFileTypes: true })
+        .filter((entry) => entry.isFile() && PHOTO_EXTENSIONS.has(extname(entry.name).toLowerCase()))
+        .map((entry) => entry.name)
         .sort()
         .map((f) => `osl-photo://photos/${encodeURIComponent(f)}`)
     } catch {
@@ -97,7 +118,7 @@ export function createKiosk(deps: { settings: SettingsService; broadcast: (ch: s
     })
     if (result.canceled || result.filePaths.length === 0) return { folder: settings.getAll().screensaver.folder }
     const folder = result.filePaths[0]
-    settings.set({ screensaver: { ...settings.getAll().screensaver, folder } })
+    settings.set({ screensaver: { ...settings.getAll().screensaver, folder, source: 'local' } })
     return { folder }
   }
 
@@ -135,7 +156,8 @@ export function createKiosk(deps: { settings: SettingsService; broadcast: (ch: s
 
     idleTimer = setInterval(() => {
       const s = settings.getAll().screensaver
-      setScreensaver(s.folder !== null && idleSeconds() >= s.idleMinutes * 60)
+      const ready = s.source === 'googlePhotos' ? (googlePhotos?.listPhotos().length ?? 0) > 0 : s.folder !== null
+      setScreensaver(ready && idleSeconds() >= s.idleMinutes * 60)
     }, IDLE_POLL_MS)
 
     sleepTimer = setInterval(() => {
