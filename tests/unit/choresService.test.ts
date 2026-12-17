@@ -49,6 +49,44 @@ describe('chores + rewards', () => {
     expect(chores.getDay('2026-06-11')).toHaveLength(0)
   })
 
+  it('defaults omitted chore descriptions and deadlines to null', () => {
+    const chore = chores.create({ title: 'Put away shoes', personId: 'kid1', starsValue: 1 })
+    expect(chore).toMatchObject({ description: null, deadlineDate: null })
+    expect(chores.getDay(chore.anchorDate)).toContainEqual(expect.objectContaining({
+      choreId: chore.id,
+      description: null
+    }))
+  })
+
+  it('persists chore descriptions and optional deadlines independently of the schedule date', () => {
+    const chore = chores.create({
+      title: 'Water the plants',
+      description: 'Water the pots on the patio.',
+      personId: 'kid1',
+      starsValue: 2,
+      recurrence: { freq: 'daily' },
+      anchorDate: '2026-06-08',
+      deadlineDate: '2026-06-10'
+    })
+
+    expect(chore).toMatchObject({
+      description: 'Water the pots on the patio.',
+      anchorDate: '2026-06-08',
+      deadlineDate: '2026-06-10'
+    })
+    expect(chores.getDay('2026-06-15')).toContainEqual(expect.objectContaining({
+      choreId: chore.id,
+      description: 'Water the pots on the patio.'
+    }))
+
+    const updated = chores.update({ id: chore.id, title: 'Water all plants' })
+    expect(updated).toMatchObject({
+      title: 'Water all plants',
+      description: 'Water the pots on the patio.',
+      deadlineDate: '2026-06-10'
+    })
+  })
+
   it('completing awards stars exactly once and uncompleting reverses', () => {
     const chore = chores.create({
       title: 'Dishes',

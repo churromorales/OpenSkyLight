@@ -2,16 +2,16 @@ import { useEffect, useState } from 'react'
 import { DateTime } from 'luxon'
 import { getToken, setUnauthorizedHandler } from './api/client'
 import { ListsPage } from './pages/ListsPage'
-import { MealsPage } from './pages/MealsPage'
+import { DailyBriefPage } from './pages/DailyBriefPage'
 import { ChoresPage } from './pages/ChoresPage'
 import { AgendaPage } from './pages/AgendaPage'
 import { PairScreen } from './pages/PairScreen'
 
-type TabId = 'lists' | 'meals' | 'chores' | 'agenda'
+type TabId = 'lists' | 'dailyBrief' | 'chores' | 'agenda'
 
 const TABS: { id: TabId; label: string; icon: string }[] = [
   { id: 'lists', label: 'Lists', icon: '✓' },
-  { id: 'meals', label: 'Meals', icon: '🍽' },
+  { id: 'dailyBrief', label: 'Daily Brief', icon: '🗞' },
   { id: 'chores', label: 'Chores', icon: '★' },
   { id: 'agenda', label: 'Agenda', icon: '▤' }
 ]
@@ -37,7 +37,7 @@ export default function App() {
       <main className="min-h-0 flex-1 overflow-y-auto px-4 pb-4">
         <div key={tab} className="animate-rise">
           {tab === 'lists' && <ListsPage />}
-          {tab === 'meals' && <MealsPage />}
+          {tab === 'dailyBrief' && <DailyBriefPage />}
           {tab === 'chores' && <ChoresPage />}
           {tab === 'agenda' && <AgendaPage />}
         </div>
@@ -53,7 +53,7 @@ export default function App() {
             type="button"
             onClick={() => setTab(t.id)}
             className={`pressable flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-extrabold ${
-              tab === t.id ? 'text-ember' : 'text-ink-faint'
+              tab === t.id ? 'text-accent' : 'text-ink-faint'
             }`}
           >
             <span className="text-lg leading-none">{t.icon}</span>

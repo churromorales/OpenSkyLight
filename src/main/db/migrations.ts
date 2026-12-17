@@ -253,7 +253,13 @@ const MIGRATIONS: Migration[] = [
           .run(newColor, oldColor)
       }
     }
-  }
+  },
+  `ALTER TABLE chores ADD COLUMN up_for_grabs INTEGER NOT NULL DEFAULT 0;
+   ALTER TABLE chore_completions ADD COLUMN shared_claim INTEGER NOT NULL DEFAULT 0;
+   CREATE UNIQUE INDEX idx_shared_chore_claim_once
+     ON chore_completions(chore_id, due_date) WHERE shared_claim = 1;`,
+  `ALTER TABLE chores ADD COLUMN description TEXT;
+   ALTER TABLE chores ADD COLUMN deadline_date TEXT;`
 ]
 
 export function runMigrations(sqlite: DatabaseType.Database): void {

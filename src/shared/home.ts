@@ -22,12 +22,12 @@ export interface TileSpec {
 
 export const TILE_SPECS: Record<HomeTileType, TileSpec> = {
   todayEvents: { minW: 3, minH: 3, defaultW: 4, defaultH: 6, allowMultiple: false, configKeys: [] },
-  weekAgenda: { minW: 4, minH: 3, defaultW: 5, defaultH: 4, allowMultiple: false, configKeys: [] },
+  weekAgenda: { minW: 4, minH: 3, defaultW: 4, defaultH: 4, allowMultiple: false, configKeys: [] },
   weather: { minW: 2, minH: 2, defaultW: 3, defaultH: 2, allowMultiple: false, configKeys: [] },
   choresProgress: { minW: 3, minH: 2, defaultW: 3, defaultH: 2, allowMultiple: false, configKeys: [] },
   starBalances: { minW: 2, minH: 2, defaultW: 2, defaultH: 2, allowMultiple: false, configKeys: [] },
   list: { minW: 2, minH: 3, defaultW: 3, defaultH: 4, allowMultiple: true, configKeys: ['listId'] },
-  meals: { minW: 2, minH: 2, defaultW: 3, defaultH: 2, allowMultiple: false, configKeys: [] },
+  dailyBrief: { minW: 3, minH: 2, defaultW: 3, defaultH: 2, allowMultiple: false, configKeys: [] },
   clock: { minW: 2, minH: 2, defaultW: 2, defaultH: 2, allowMultiple: false, configKeys: [] },
   photo: { minW: 2, minH: 2, defaultW: 3, defaultH: 4, allowMultiple: true, configKeys: [] },
   news: { minW: 3, minH: 2, defaultW: 4, defaultH: 3, allowMultiple: true, configKeys: ['feedId'] },
@@ -40,10 +40,10 @@ export const TILE_SPECS: Record<HomeTileType, TileSpec> = {
  * default — the header already shows both — but stay in the Add Tile sheet. */
 export const DEFAULT_HOME_LAYOUT: HomeTile[] = [
   { id: 'default-todayEvents', type: 'todayEvents', x: 0, y: 0, w: 4, h: 6 },
-  { id: 'default-weekAgenda', type: 'weekAgenda', x: 4, y: 0, w: 5, h: 6 },
-  { id: 'default-meals', type: 'meals', x: 9, y: 0, w: 3, h: 2 },
-  { id: 'default-choresProgress', type: 'choresProgress', x: 9, y: 2, w: 3, h: 2 },
-  { id: 'default-starBalances', type: 'starBalances', x: 9, y: 4, w: 3, h: 2 }
+  { id: 'default-weekAgenda', type: 'weekAgenda', x: 4, y: 0, w: 4, h: 6 },
+  { id: 'default-dailyBrief', type: 'dailyBrief', x: 8, y: 0, w: 4, h: 2 },
+  { id: 'default-choresProgress', type: 'choresProgress', x: 8, y: 2, w: 4, h: 2 },
+  { id: 'default-starBalances', type: 'starBalances', x: 8, y: 4, w: 4, h: 2 }
 ]
 
 export interface Rect {
@@ -81,6 +81,23 @@ const TILE_TYPES = new Set<string>(Object.keys(TILE_SPECS))
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v))
 
+function isUnchangedPreviousDefaultLayout(raw: unknown[]): boolean {
+  if (raw.length !== 5) return false
+  const entries = raw.filter((entry): entry is Record<string, unknown> => typeof entry === 'object' && entry !== null)
+  const matches = (id: string, type: string, x: number, y: number, w: number, h: number): boolean => {
+    const entry = entries.find((candidate) => candidate.id === id)
+    return entry?.type === type && entry.x === x && entry.y === y && entry.w === w && entry.h === h
+  }
+  const brief = entries.find((entry) => entry.id === 'default-meals' || entry.id === 'default-dailyBrief')
+  return entries.length === 5 &&
+    matches('default-todayEvents', 'todayEvents', 0, 0, 4, 6) &&
+    matches('default-weekAgenda', 'weekAgenda', 4, 0, 5, 6) &&
+    (brief?.type === 'meals' || brief?.type === 'dailyBrief') &&
+    brief.x === 9 && brief.y === 0 && brief.w === 3 && brief.h === 2 &&
+    matches('default-choresProgress', 'choresProgress', 9, 2, 3, 2) &&
+    matches('default-starBalances', 'starBalances', 9, 4, 3, 2)
+}
+
 /**
  * Make any stored value safe to render: drop garbage, clamp coords, enforce
  * per-type minimum sizes, dedupe ids, and resolve overlaps deterministically.
@@ -88,17 +105,19 @@ const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.m
  */
 export function sanitizeLayout(raw: unknown): HomeTile[] {
   if (!Array.isArray(raw)) return DEFAULT_HOME_LAYOUT
+  if (isUnchangedPreviousDefaultLayout(raw)) return DEFAULT_HOME_LAYOUT
   const out: HomeTile[] = []
   const seenIds = new Set<string>()
 
   for (const entry of raw) {
     if (typeof entry !== 'object' || entry === null) continue
-    const t = entry as Partial<HomeTile>
-    if (typeof t.type !== 'string' || !TILE_TYPES.has(t.type)) continue
+    const t = entry as Omit<Partial<HomeTile>, 'type'> & { type?: string }
+    const type = t.type === 'meals' ? 'dailyBrief' : t.type
+    if (typeof type !== 'string' || !TILE_TYPES.has(type)) continue
     // id constraints mirror homeTileSchema — anything sanitize keeps must
     // also be SAVEABLE, or the user gets stuck unable to persist any edit
     if (typeof t.id !== 'string' || t.id.length === 0 || t.id.length > 80 || seenIds.has(t.id)) continue
-    const spec = TILE_SPECS[t.type as HomeTileType]
+    const spec = TILE_SPECS[type as HomeTileType]
 
     let w = clamp(Math.round(Number(t.w) || spec.defaultW), spec.minW, HOME_COLS)
     let h = clamp(Math.round(Number(t.h) || spec.defaultH), spec.minH, HOME_ROWS)
@@ -131,7 +150,7 @@ export function sanitizeLayout(raw: unknown): HomeTile[] {
     }
     out.push({
       id: t.id,
-      type: t.type as HomeTileType,
+      type: type as HomeTileType,
       ...rect,
       ...(config ? { config } : {})
     })

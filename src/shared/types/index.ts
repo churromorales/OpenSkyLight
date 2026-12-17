@@ -158,7 +158,7 @@ export type HomeTileType =
   | 'choresProgress'
   | 'starBalances'
   | 'list'
-  | 'meals'
+  | 'dailyBrief'
   | 'clock'
   | 'photo'
   | 'news'
@@ -228,14 +228,18 @@ export type ChoreRoutine = 'morning' | 'evening' | null
 export interface ChoreDto {
   id: string
   title: string
+  description: string | null
   icon: string | null
-  personId: string
+  personId: string | null
   personIds: string[]
+  upForGrabs: boolean
   starsValue: number
   /** null = one-time chore on anchorDate */
   recurrence: RecurrenceInput | null
   /** YYYY-MM-DD; first day the chore applies (and the only day for one-offs) */
   anchorDate: string
+  /** YYYY-MM-DD; optional deadline independent of the schedule anchor */
+  deadlineDate: string | null
   routine: ChoreRoutine
   active: boolean
   sortOrder: number
@@ -243,22 +247,28 @@ export interface ChoreDto {
 
 export interface ChoreCreateInput {
   title: string
+  description?: string | null
   personId?: string
   personIds?: string[]
+  upForGrabs?: boolean
   starsValue: number
   recurrence?: RecurrenceInput | null
   anchorDate?: string
+  deadlineDate?: string | null
   routine?: ChoreRoutine
 }
 
 export interface ChoreUpdateInput {
   id: string
   title?: string
+  description?: string | null
   personId?: string
   personIds?: string[]
+  upForGrabs?: boolean
   starsValue?: number
   recurrence?: RecurrenceInput | null
   anchorDate?: string
+  deadlineDate?: string | null
   routine?: ChoreRoutine
   active?: boolean
 }
@@ -266,8 +276,11 @@ export interface ChoreUpdateInput {
 export interface DayChoreDto {
   choreId: string
   title: string
+  description: string | null
   icon: string | null
-  personId: string
+  /** Assignee for normal chores, claimant for completed grab chores, null while unclaimed. */
+  personId: string | null
+  upForGrabs: boolean
   starsValue: number
   routine: ChoreRoutine
   completed: boolean
@@ -310,7 +323,7 @@ export interface AppSettings {
   launchOnStartup: boolean
   homeLayout: HomeTile[]
   whiteboardEnabled: boolean
-  /** LAN companion web app (phones editing lists/meals/chores) */
+  /** LAN companion web app (phones viewing the brief and editing lists/chores) */
   companion: { enabled: boolean; port: number }
 }
 

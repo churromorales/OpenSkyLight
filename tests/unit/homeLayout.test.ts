@@ -48,8 +48,8 @@ describe('findFreeSpot', () => {
     expect(findFreeSpot(DEFAULT_HOME_LAYOUT, 2, 2)).toBeNull()
   })
   it('finds the hole left by a removed tile', () => {
-    const layout = DEFAULT_HOME_LAYOUT.filter((t) => t.type !== 'meals')
-    expect(findFreeSpot(layout, 2, 2)).toEqual({ x: 9, y: 0 })
+    const layout = DEFAULT_HOME_LAYOUT.filter((t) => t.type !== 'dailyBrief')
+    expect(findFreeSpot(layout, 2, 2)).toEqual({ x: 8, y: 0 })
   })
 })
 
@@ -62,6 +62,25 @@ describe('sanitizeLayout', () => {
   it('passes a valid layout through unchanged', () => {
     const result = sanitizeLayout(DEFAULT_HOME_LAYOUT)
     expect(result).toEqual(DEFAULT_HOME_LAYOUT)
+  })
+  it('converts saved meal tiles to daily briefs without moving them', () => {
+    const result = sanitizeLayout([
+      { id: 'old-meals', type: 'meals', x: 9, y: 0, w: 3, h: 2 }
+    ])
+    expect(result).toEqual([
+      { id: 'old-meals', type: 'dailyBrief', x: 9, y: 0, w: 3, h: 2 }
+    ])
+  })
+  it('updates the untouched default layout to equal-width columns', () => {
+    const result = sanitizeLayout([
+      { id: 'default-todayEvents', type: 'todayEvents', x: 0, y: 0, w: 4, h: 6 },
+      { id: 'default-weekAgenda', type: 'weekAgenda', x: 4, y: 0, w: 5, h: 6 },
+      { id: 'default-meals', type: 'meals', x: 9, y: 0, w: 3, h: 2 },
+      { id: 'default-choresProgress', type: 'choresProgress', x: 9, y: 2, w: 3, h: 2 },
+      { id: 'default-starBalances', type: 'starBalances', x: 9, y: 4, w: 3, h: 2 }
+    ])
+    expect(result).toEqual(DEFAULT_HOME_LAYOUT)
+    expect(new Set(result.map((tile) => tile.w))).toEqual(new Set([4]))
   })
   it('drops junk entries and unknown types', () => {
     const result = sanitizeLayout([{}, 42, 'x', { id: 'z', type: 'nonsense', x: 0, y: 0, w: 2, h: 2 }])

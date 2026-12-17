@@ -29,6 +29,7 @@ import type { CameraService } from '../services/cameraService'
 import type { BirdNetService } from '../services/birdnetService'
 import type { CompanionServer } from '../companion/companionServer'
 import type { GooglePhotosService } from '../services/googlePhotosService'
+import type { DailyBriefService } from '../services/dailyBriefService'
 
 export interface Services {
   settings: SettingsService
@@ -53,6 +54,7 @@ export interface Services {
   birdnet: BirdNetService
   companion: CompanionServer
   googlePhotos: GooglePhotosService
+  dailyBrief: DailyBriefService
 }
 
 /**
@@ -298,6 +300,7 @@ export function buildChannelTable(services: Services): ChannelTable {
   handle('meals:set', s.mealSetSchema, (req) => services.meals.set(req.date, req.slot, req.text))
 
   handle('rss:getFeed', s.rssFeedSchema, (req) => services.rss.getFeed(req.feedId))
+  handle('dailyBrief:get', null, () => services.dailyBrief.get())
 
   handle('birdnet:getDetections', s.birdnetUrlSchema, (req) => services.birdnet.getDetections(req.url))
 

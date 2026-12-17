@@ -56,10 +56,10 @@ async function dragTo(page, fromX, fromY, toX, toY) {
     await page.getByLabel('Customize home screen').click()
     await page.waitForSelector('text=Done', { timeout: 5000 })
 
-    // remove meals + chores tiles, opening a 3x4 hole at (9,0)
-    await page.getByLabel('Remove Meals today').click()
+    // remove Daily Brief + chores tiles, opening a 3x4 hole at (9,0)
+    await page.getByLabel('Remove Daily brief').click()
     await page.getByLabel('Remove Chores progress').click()
-    await page.waitForSelector('[data-tile-type="meals"]', { state: 'detached', timeout: 5000 })
+    await page.waitForSelector('[data-tile-type="dailyBrief"]', { state: 'detached', timeout: 5000 })
 
     // drag the stars tile (3x2 at 9,4) into the hole at (9,0)
     const { cellCenter, cellH } = await cellMath(page)
@@ -107,10 +107,11 @@ async function dragTo(page, fromX, fromY, toX, toY) {
       return res.data.homeLayout
     })
     const stars = layout.find((t) => t.id === 'default-starBalances')
-    if (!stars || stars.x !== 9 || stars.y !== 0 || stars.w !== 3 || stars.h !== 3) {
+    if (!stars || stars.x !== 8 || stars.y !== 0 || stars.w !== 4 || stars.h !== 3) {
       throw new Error(`persisted stars tile wrong: ${JSON.stringify(stars)}`)
     }
-    if (layout.some((t) => t.type === 'meals')) throw new Error('removed meals tile came back')
+    if (layout.some((t) => t.type === 'meals')) throw new Error('legacy meals tile came back')
+    if (layout.some((t) => t.type === 'dailyBrief')) throw new Error('removed Daily Brief tile came back')
     if (!layout.some((t) => t.type === 'photo')) throw new Error('added photo tile missing')
     if ((await page.locator('[data-tile-type="meals"]').count()) !== 0) throw new Error('meals tile rendered')
     await page.waitForSelector('[data-tile-type="photo"]', { timeout: 5000 })

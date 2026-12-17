@@ -61,8 +61,8 @@ export function textOn(hex: string): string {
   return 0.299 * r + 0.587 * g + 0.114 * b > 160 ? '#34302a' : '#ffffff'
 }
 
-export function PersonAvatar({ name, color, avatar, size = 'md' }: { name: string; color: string; avatar?: AvatarConfig | null; size?: 'sm' | 'md' }) {
-  const cls = size === 'sm' ? 'h-6 w-6 text-[10px]' : 'h-9 w-9 text-sm'
+export function PersonAvatar({ name, color, avatar, size = 'md' }: { name: string; color: string; avatar?: AvatarConfig | null; size?: 'sm' | 'md' | 'lg' }) {
+  const cls = size === 'sm' ? 'h-6 w-6 text-[10px]' : size === 'lg' ? 'h-20 w-20 text-xl' : 'h-9 w-9 text-sm'
   const image = avatar ? avatarDataUrl(avatar, color) : null
   return (
     <span

@@ -14,11 +14,13 @@ export function useLists() {
   return useQuery({ queryKey: ['lists'], queryFn: () => rpc('lists:getAll', undefined), ...LIVE })
 }
 
-export function useMeals(start: string, end: string) {
+export function useDailyBrief() {
   return useQuery({
-    queryKey: ['meals', start, end],
-    queryFn: () => rpc('meals:getRange', { start, end }),
-    ...LIVE
+    queryKey: ['dailyBrief'],
+    queryFn: () => rpc('dailyBrief:get', undefined),
+    refetchInterval: 15 * 60_000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true
   })
 }
 
@@ -65,16 +67,6 @@ export function useListMutations() {
     addItem: useInvalidatingMutation((input: { listId: string; text: string }) => rpc('listItems:add', input), keys),
     toggleItem: useInvalidatingMutation((input: { id: string }) => rpc('listItems:toggle', input), keys),
     clearChecked: useInvalidatingMutation((input: { listId: string }) => rpc('listItems:clearChecked', input), keys)
-  }
-}
-
-export function useMealMutations() {
-  return {
-    set: useInvalidatingMutation(
-      (input: { date: string; slot: 'breakfast' | 'lunch' | 'dinner' | 'snack'; text: string | null }) =>
-        rpc('meals:set', input),
-      [['meals']]
-    )
   }
 }
 

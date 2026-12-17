@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { DateTime } from 'luxon'
 import { CALENDAR_HOUR_HEIGHT, layoutDayEvents } from '@shared/calendarLayout'
 import { eachDay, type DateRange } from '@shared/dates'
@@ -7,10 +7,18 @@ import { useUi, ZONE } from '../../stores/uiStore'
 import { occurrenceColor } from '../../lib/colors'
 import { useCalendarData } from './useCalendarData'
 import { TimelineEvent } from './TimelineEvent'
-import { MealsDialog, MealStrip, useMealsForRange } from '../meals/Meals'
 
 const HOURS = Array.from({ length: 25 }, (_, hour) => hour)
 const TIME_GUTTER = 64
+
+interface TouchScrollGesture {
+  pointerId: number
+  startX: number
+  startY: number
+  scrollLeft: number
+  scrollTop: number
+  moved: boolean
+}
 
 export function TimeGrid({ range, singleDay = false }: { range: DateRange; singleDay?: boolean }) {
   const { byDay, peopleById, calendarsById, isLoading } = useCalendarData(range)
@@ -20,12 +28,12 @@ export function TimeGrid({ range, singleDay = false }: { range: DateRange; singl
   const openEdit = useUi((state) => state.openEdit)
   const setFocusedDate = useUi((state) => state.setFocusedDate)
   const setView = useUi((state) => state.setView)
-  const [mealDate, setMealDate] = useState<string | null>(null)
   const [now, setNow] = useState(() => DateTime.now().setZone(ZONE))
   const [hourHeight, setHourHeight] = useState(() => window.innerWidth >= 1600 ? 120 : CALENDAR_HOUR_HEIGHT)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const touchGesture = useRef<TouchScrollGesture | null>(null)
+  const suppressClickUntil = useRef(0)
   const scrolledRange = useRef('')
-  const mealsByDay = useMealsForRange(range)
   const days = useMemo(() => eachDay(range, ZONE), [range])
   const timeFormat = settings?.timeFormat ?? '12h'
   const gridTemplateColumns = `${TIME_GUTTER}px repeat(${days.length}, minmax(${singleDay ? 260 : 154}px, 1fr))`
@@ -53,9 +61,56 @@ export function TimeGrid({ range, singleDay = false }: { range: DateRange; singl
     scrolledRange.current = signature
   }, [signature, isLoading, byDay, focusedDate, days, hourHeight])
 
+  const startTouchScroll = (event: ReactPointerEvent<HTMLDivElement>): void => {
+    if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return
+    touchGesture.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      scrollLeft: event.currentTarget.scrollLeft,
+      scrollTop: event.currentTarget.scrollTop,
+      moved: false
+    }
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+
+  const moveTouchScroll = (event: ReactPointerEvent<HTMLDivElement>): void => {
+    const gesture = touchGesture.current
+    if (!gesture || gesture.pointerId !== event.pointerId) return
+    const deltaX = event.clientX - gesture.startX
+    const deltaY = event.clientY - gesture.startY
+    if (!gesture.moved && Math.hypot(deltaX, deltaY) < 8) return
+    gesture.moved = true
+    event.currentTarget.scrollLeft = gesture.scrollLeft - deltaX
+    event.currentTarget.scrollTop = gesture.scrollTop - deltaY
+  }
+
+  const finishTouchScroll = (event: ReactPointerEvent<HTMLDivElement>): void => {
+    const gesture = touchGesture.current
+    if (!gesture || gesture.pointerId !== event.pointerId) return
+    if (gesture.moved) suppressClickUntil.current = performance.now() + 400
+    touchGesture.current = null
+  }
+
   return (
     <div className="calendar-frame">
-      <div ref={scrollRef} className="calendar-scroll" role="region" aria-label={singleDay ? 'Daily calendar' : 'Weekly calendar'} data-time-grid>
+      <div
+        ref={scrollRef}
+        className="calendar-scroll"
+        role="region"
+        aria-label={singleDay ? 'Daily calendar' : 'Weekly calendar'}
+        data-time-grid
+        onPointerDown={startTouchScroll}
+        onPointerMove={moveTouchScroll}
+        onPointerUp={finishTouchScroll}
+        onPointerCancel={finishTouchScroll}
+        onClickCapture={(event) => {
+          if (performance.now() >= suppressClickUntil.current) return
+          suppressClickUntil.current = 0
+          event.preventDefault()
+          event.stopPropagation()
+        }}
+      >
         <div style={{ minWidth }}>
           <div className="calendar-sticky-heading">
             <div className="grid" style={{ gridTemplateColumns }}>
@@ -127,17 +182,8 @@ export function TimeGrid({ range, singleDay = false }: { range: DateRange; singl
               </div>
             ))}
           </div>
-          <div className="calendar-meal-row grid" style={{ gridTemplateColumns }}>
-            <div className="flex items-center justify-center text-[11px] font-bold text-ink-soft">Meals</div>
-            {dayLayouts.map(({ date }) => (
-              <div key={date} className="min-w-0 border-l border-line p-2">
-                <MealStrip date={date} meals={mealsByDay.get(date) ?? []} onOpen={setMealDate} />
-              </div>
-            ))}
-          </div>
         </div>
       </div>
-      <MealsDialog date={mealDate} meals={mealDate ? (mealsByDay.get(mealDate) ?? []) : []} onClose={() => setMealDate(null)} />
     </div>
   )
 }

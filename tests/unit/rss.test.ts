@@ -86,11 +86,13 @@ describe('parseFeedXml', () => {
 })
 
 describe('PRESET_FEEDS invariants', () => {
-  it('has exactly 10 feeds covering both regions with unique ids', () => {
-    expect(PRESET_FEEDS).toHaveLength(10)
-    expect(new Set(PRESET_FEEDS.map((f) => f.id)).size).toBe(10)
+  it('has 12 unique feeds covering general news and Daily Brief topics', () => {
+    expect(PRESET_FEEDS).toHaveLength(12)
+    expect(new Set(PRESET_FEEDS.map((f) => f.id)).size).toBe(12)
     expect(PRESET_FEEDS.some((f) => f.region === 'us')).toBe(true)
     expect(PRESET_FEEDS.some((f) => f.region === 'world')).toBe(true)
+    expect(PRESET_FEEDS.some((f) => f.region === 'kids')).toBe(true)
+    expect(PRESET_FEEDS.some((f) => f.region === 'sports')).toBe(true)
     for (const f of PRESET_FEEDS) {
       expect(f.url).toMatch(/^https?:\/\//)
       expect(f.label.length).toBeGreaterThan(2)

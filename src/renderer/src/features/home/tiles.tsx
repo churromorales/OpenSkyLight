@@ -4,13 +4,13 @@ import { useQuery } from '@tanstack/react-query'
 import mpegts from 'mpegts.js'
 import type { HomeTile } from '@shared/types'
 import { presetById } from '@shared/rss'
+import { jokeForDate, wordForDate } from '@shared/dailyBrief'
 import { agendaRange, dayRange, eachDay } from '@shared/dates'
 import { ipcInvoke } from '../../api/client'
 import {
   useBalances,
   useChoresDay,
   useLists,
-  useMeals,
   usePeople,
   useSettings,
   useWeather
@@ -22,7 +22,6 @@ import { formatDuration } from '@shared/timer'
 import { unlockAudio } from '../../lib/alarm'
 import { isRinging, remainingSeconds } from '@shared/countdown'
 import { weatherIcon } from '../weather/WeatherHeader'
-import { SLOT_META } from '../meals/Meals'
 import { ZONE } from '../../stores/uiStore'
 import { formatTime, textOn } from '../../lib/format'
 import { AvatarFace } from '../../components/AvatarFace'
@@ -269,28 +268,48 @@ export function ListTile({ tile, compact }: TileProps) {
   )
 }
 
-export function MealsTile({ compact }: TileProps) {
-  const { data: meals = [] } = useMeals(today(), today())
+function DailyBriefLine({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-0 items-baseline gap-1.5 leading-snug">
+      <span className="w-[4.4rem] shrink-0 text-[10px] font-extrabold text-ink-faint">{label}</span>
+      <span className="min-w-0 line-clamp-2 text-xs font-bold">{children}</span>
+    </div>
+  )
+}
+
+export function DailyBriefTile({ compact }: TileProps) {
+  const date = today()
+  const { data: brief, isError } = useQuery({
+    queryKey: ['dailyBrief', date],
+    queryFn: () => ipcInvoke('dailyBrief:get', undefined),
+    refetchInterval: 15 * 60_000
+  })
+  const story = brief?.news?.title
+  const league = brief?.premierLeague?.title
+  const joke = brief?.joke ?? jokeForDate(date)
+  const word = brief?.word ?? wordForDate(date)
+
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <TileTitle>Meals today</TileTitle>
-      {meals.length === 0 ? (
-        <Placeholder>No meals planned</Placeholder>
-      ) : (
-        <div className="flex min-h-0 flex-1 flex-col justify-center gap-1.5 overflow-hidden">
-          {meals.map((m) => (
-            <span key={m.slot} className="flex items-center gap-2">
-              <span
-                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold text-white"
-                style={{ backgroundColor: SLOT_META[m.slot].color }}
-              >
-                {SLOT_META[m.slot].letter}
-              </span>
-              <span className={`truncate font-bold ${compact ? 'text-sm' : 'text-base'}`}>{m.text}</span>
-            </span>
-          ))}
+      <TileTitle>Daily brief</TileTitle>
+      <div className={`flex min-h-0 flex-1 flex-col ${compact ? 'gap-1' : 'gap-2'}`}>
+        {story && (
+          <div className={`min-h-0 border-l-[3px] border-accent pl-2 ${compact ? 'line-clamp-1 text-xs' : 'line-clamp-2 text-sm'} font-extrabold leading-snug`}>
+            {story}
+          </div>
+        )}
+        <div className="flex min-h-0 flex-col justify-center gap-1.5">
+          <DailyBriefLine label="Joke">
+            {joke.setup} {joke.punchline}
+          </DailyBriefLine>
+          <DailyBriefLine label="Word of day">
+            <strong>{word.word}:</strong> {word.definition}
+          </DailyBriefLine>
+          <DailyBriefLine label="Premier League">
+            {league ?? (isError ? 'No update available right now.' : 'Loading league news…')}
+          </DailyBriefLine>
         </div>
-      )}
+      </div>
     </div>
   )
 }

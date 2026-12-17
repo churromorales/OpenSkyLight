@@ -1,21 +1,21 @@
 # OpenSkyLight
 
-An open-source, fully standalone family calendar display — a [Skylight Calendar](https://myskylight.com) alternative with no subscription, no cloud account, and no Home Assistant. One Electron app owns the whole touchscreen: calendar, family member color coding, Google sync, weather, chores, rewards, lists, meals, news, live cameras, and a photo screensaver.
+An open-source, fully standalone family calendar display — a [Skylight Calendar](https://myskylight.com) alternative with no subscription, no cloud account, and no Home Assistant. One Electron app owns the whole touchscreen: calendar, family member color coding, Google sync, weather, chores, rewards, lists, a Daily Brief, news, live cameras, and a photo screensaver.
 
 ## What it looks like
 
 The customizable home screen — a big clock and a 3-day weather glance in the
-header, with drag-and-drop tiles for today's events, the week ahead, meals,
+header, with drag-and-drop tiles for today's events, the week ahead, a Daily Brief,
 chores progress, and star balances:
 
 ![Home screen](docs/screenshots/home.png)
 
-At sunset it switches itself to a warm dark palette (here with a live news tile
+At sunset it switches itself to a slate dark palette (here with a live news tile
 swapped in):
 
 ![Home screen in dark mode](docs/screenshots/home-dark.png)
 
-| Week view with the meal strip | Touch-first event editor |
+| Week view | Touch-first event editor |
 | --- | --- |
 | ![Week view](docs/screenshots/week.png) | ![Event editor](docs/screenshots/editor.png) |
 
@@ -38,12 +38,12 @@ which seeds demo data through the app's real IPC layer — so they stay honest.
 
 - **Customizable Home screen** (the default view): a 12×6 tile dashboard you
   arrange yourself — drag, resize, add, and remove tiles in a PIN-gated edit
-  mode with snap-to-grid ghosts. Eleven tile types: today's events, this-week
-  agenda, weather, chores progress, star balances, any list, today's meals,
+  mode with snap-to-grid ghosts. Thirteen tile types: today's events, this-week
+  agenda, weather, chores progress, star balances, any list, a Daily Brief,
   clock, cycling photos, news headlines, live cameras, BirdNET-Go bird
   detections (clock and weather
   tiles are off by default — the header already shows both). Tapping a tile
-  jumps to its tab.
+  opens its related view when one exists.
 - **Bird detections (BirdNET-Go)**: point a tile at your
   [BirdNET-Go](https://github.com/tphakala/birdnet-go) instance on the LAN and
   see the latest birds it heard — species, confidence, and a photo — refreshing
@@ -80,11 +80,12 @@ which seeds demo data through the app's real IPC layer — so they stay honest.
   redemptions in settings
 - **Custom lists** (groceries, to-dos, anything): color-coded cards with
   tap-to-check items, clear-done, shared by the whole family
-- **Phone companion app**: scan a QR code to pair, then edit lists, meals, and
-  chores from any phone on your Wi-Fi — served by the display itself, no cloud
-  (see "Companion app" below)
-- **Meal planning**: breakfast/lunch/dinner/snack per day, edited from a tap on
-  the meal strip in the Week and Day views
+- **Daily Brief**: one child-focused Newsround headline, a reviewed kid-friendly
+  joke, a profanity-free word and definition, and the latest Premier League
+  headline. The curated joke and word change each day.
+- **Phone companion app**: scan a QR code to pair, view the Daily Brief, and
+  edit lists and chores from any phone on your Wi-Fi — served by the display
+  itself, no cloud (see "Companion app" below)
 - **Photo screensaver**: show local photos or selected Google Photos albums.
   After the configured idle time, photos crossfade with a clock overlay.
   Images are served through the kiosk's sandbox-safe photo protocol.
@@ -96,8 +97,9 @@ which seeds demo data through the app's real IPC layer — so they stay honest.
   numbers, symbols, and backspace; tap **Done** or outside the field to dismiss.
   Forms stay above the keyboard, and numeric fields open on the number layout
   (no reliance on the Windows touch keyboard).
-- Warm "paper planner" visual design (Fraunces + Nunito, linen + ember palette)
-- **Dark mode that follows the sun**: by default the display switches to a warm
+- Cool gray surfaces, soft family pastels, and restrained blue accents
+  (Fraunces + Nunito)
+- **Dark mode that follows the sun**: by default the display switches to a slate
   dark palette at sunset and back at sunrise — sun times computed locally from
   your weather location (no network), falling back to 7pm–7am without one.
   Settings → General → Appearance also offers always-Light / always-Dark.
@@ -189,8 +191,8 @@ not through the phone companion.
 
 ### Companion app (phones)
 
-Phones on your home Wi-Fi can edit **lists, meals, and chores** (and see a
-read-only week agenda) without walking to the display:
+Phones on your home Wi-Fi can view the **Daily Brief**, edit **lists and
+chores**, and see a read-only week agenda:
 
 1. On the display: Settings → General → **Companion app** → enable
 2. Tap **Pair a phone** and scan the QR code with the phone's camera
@@ -202,9 +204,9 @@ How it works and what to know:
 - The display itself serves the app on your network (default port 8420) — no
   cloud, no accounts; everything stays in your house. Each QR scan pairs one
   device; **Unpair all devices** in settings revokes every phone at once.
-- Pairing lives behind the parental PIN, and a paired phone gets parent-level
-  editing of lists/meals/chores only — it can never reach settings, sync
-  credentials, or cameras.
+- Pairing lives behind the parental PIN. A paired phone can edit lists and
+  chores and read Daily Brief content, but cannot reach settings, sync
+  credentials, cameras, or arbitrary news feeds.
 - If a phone can't connect, allow OpenSkyLight through **Windows Firewall**
   (Private networks) on the kiosk machine, or on Linux run
   `sudo ufw allow 8420/tcp`.

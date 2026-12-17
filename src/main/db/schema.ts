@@ -100,11 +100,14 @@ export const syncOutbox = sqliteTable('sync_outbox', {
 export const chores = sqliteTable('chores', {
   id: text('id').primaryKey(),
   title: text('title').notNull(),
+  description: text('description'),
   icon: text('icon'),
   personId: text('person_id').references(() => people.id),
+  upForGrabs: integer('up_for_grabs', { mode: 'boolean' }).notNull().default(false),
   starsValue: integer('stars_value').notNull().default(1),
   scheduleRrule: text('schedule_rrule'),
   dueDate: text('due_date'),
+  deadlineDate: text('deadline_date'),
   routine: text('routine', { enum: ['morning', 'evening'] }),
   active: integer('active', { mode: 'boolean' }).notNull().default(true),
   sortOrder: integer('sort_order').notNull().default(0),
@@ -120,7 +123,8 @@ export const choreCompletions = sqliteTable(
     personId: text('person_id').notNull().references(() => people.id),
     dueDate: text('due_date').notNull(),
     completedAt: text('completed_at').notNull(),
-    starsAwarded: integer('stars_awarded').notNull().default(0)
+    starsAwarded: integer('stars_awarded').notNull().default(0),
+    sharedClaim: integer('shared_claim', { mode: 'boolean' }).notNull().default(false)
   },
   (t) => [index('idx_completions_chore_date').on(t.choreId, t.dueDate)]
 )

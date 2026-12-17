@@ -33,7 +33,7 @@ describe('persisted timer preferences and actions', () => {
     values.set('osl-timers', JSON.stringify({ state: saved, version: 0 }))
     await useTimers.persist.rehydrate()
     expect(useTimers.getState().volume).toBe(0.75)
-    expect(useTimers.getState().timers[1].soundId).toBe('fart')
+    expect(useTimers.getState().timers.find((timer) => timer.label === 'Break')?.soundId).toBe('fart')
   })
 
   it('persists a paused timer across a long reload and resumes it from the stored remainder', async () => {

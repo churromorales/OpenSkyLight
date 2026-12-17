@@ -47,6 +47,10 @@ try {
   const health = await fetch(`${base}/api/health`)
   if (health.status !== 200) throw new Error(`health: ${health.status}`)
   if ((await rpc('lists:getAll', undefined, 'wrong-token')).status !== 401) throw new Error('expected 401')
+  const brief = await (await rpc('dailyBrief:get', undefined)).json()
+  if (!brief.ok || !brief.data.joke?.setup || !brief.data.word?.word || !('news' in brief.data) || !('premierLeague' in brief.data)) {
+    throw new Error(`invalid Daily Brief response: ${JSON.stringify(brief)}`)
+  }
 
   // gated channels are invisible even when authenticated
   if ((await rpc('settings:set', { patch: {} })).status !== 404) throw new Error('settings:set must 404')
@@ -56,14 +60,11 @@ try {
   const shell = await fetch(`${base}/`)
   if (shell.status !== 200 || !(await shell.text()).includes('OpenSkyLight')) throw new Error('shell not served')
 
-  // a "phone" mutation: create a list + item, set a meal, then verify the data
+  // a "phone" mutation: create a list + item, then verify the data
   const created = await (await rpc('lists:create', { name: 'Phone groceries', color: '#46A758', kind: 'grocery' })).json()
   if (!created.ok) throw new Error(`lists:create: ${JSON.stringify(created)}`)
   const item = await (await rpc('listItems:add', { listId: created.data.id, text: 'Oat milk' })).json()
   if (!item.ok) throw new Error(`listItems:add: ${JSON.stringify(item)}`)
-  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
-  const meal = await (await rpc('meals:set', { date: today, slot: 'dinner', text: 'Phone tacos' })).json()
-  if (!meal.ok) throw new Error(`meals:set: ${JSON.stringify(meal)}`)
 
   // zod still guards the HTTP path
   const invalid = await (await rpc('lists:create', { name: '', color: 'red', kind: 'grocery' })).json()
@@ -86,7 +87,7 @@ try {
   const downStatus = await page.evaluate(async () => (await window.osl.invoke('companion:getStatus', undefined)).data)
   if (downStatus.running) throw new Error('server still running after disable')
 
-  console.log('COMPANION E2E PASS: pair, auth, allowlist, phone edit visible on kiosk, unpair, disable')
+  console.log('COMPANION E2E PASS: pair, Daily Brief, auth, allowlist, phone edit visible on kiosk, unpair, disable')
 } finally {
   await app.close()
   rmSync(userData, { recursive: true, force: true })

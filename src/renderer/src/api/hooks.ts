@@ -266,23 +266,6 @@ export function useListMutations() {
   }
 }
 
-export function useMeals(start: string, end: string) {
-  return useQuery({
-    queryKey: ['meals', start, end],
-    queryFn: () => ipcInvoke('meals:getRange', { start, end }),
-    placeholderData: (prev) => prev
-  })
-}
-
-export function useMealMutations() {
-  return {
-    set: useInvalidatingMutation(
-      (input: Parameters<typeof ipcInvoke<'meals:set'>>[1]) => ipcInvoke('meals:set', input),
-      [['meals']]
-    )
-  }
-}
-
 export function useWeather() {
   return useQuery({
     queryKey: ['weather'],

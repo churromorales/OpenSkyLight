@@ -27,6 +27,7 @@ import { createMealsService } from './services/mealsService'
 import { createKiosk } from './kiosk/kiosk'
 import { createUpdater } from './updater'
 import { createRssService } from './services/rssService'
+import { createDailyBriefService } from './services/dailyBriefService'
 import { createCameraService } from './services/cameraService'
 import { createBirdNetService } from './services/birdnetService'
 import { createGoogleAuth } from './sync/googleAuth'
@@ -99,6 +100,7 @@ if (!gotLock) {
     })
     app.on('will-quit', () => companion.shutdown())
 
+    const rssService = createRssService()
     const services: Services = {
       settings,
       whiteboard,
@@ -117,7 +119,8 @@ if (!gotLock) {
       meals: createMealsService(db),
       kiosk,
       updater,
-      rss: createRssService(),
+      rss: rssService,
+      dailyBrief: createDailyBriefService(rssService),
       camera: cameraService,
       birdnet: createBirdNetService(),
       companion,

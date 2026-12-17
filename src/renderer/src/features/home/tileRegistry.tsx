@@ -7,7 +7,7 @@ import {
   ChoresProgressTile,
   ClockTile,
   ListTile,
-  MealsTile,
+  DailyBriefTile,
   NewsTile,
   PhotoTile,
   StarBalancesTile,
@@ -61,11 +61,10 @@ export const TILE_REGISTRY: Record<HomeTileType, TileMeta> = {
     component: ListTile,
     navTarget: 'lists'
   },
-  meals: {
-    label: 'Meals today',
-    description: "Today's meal plan",
-    component: MealsTile,
-    navTarget: 'week'
+  dailyBrief: {
+    label: 'Daily brief',
+    description: 'Kid-friendly news, a joke, a word, and Premier League news',
+    component: DailyBriefTile
   },
   clock: {
     label: 'Clock',

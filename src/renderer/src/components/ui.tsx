@@ -164,6 +164,9 @@ export function Dialog({
       <div
         className={`animate-pop relative w-full ${wide ? 'max-w-4xl' : 'max-w-md'} overflow-y-auto rounded-3xl bg-card p-6 shadow-float`}
         style={{ maxHeight: 'calc(90dvh - var(--osk-height, 0px))' }}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
       >
         {title && <h3 className="font-display mb-4 text-2xl font-semibold">{title}</h3>}
         {children}

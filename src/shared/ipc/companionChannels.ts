@@ -15,8 +15,6 @@ export const COMPANION_CHANNELS: ReadonlySet<IpcChannel> = new Set<IpcChannel>([
   'listItems:toggle',
   'listItems:delete',
   'listItems:clearChecked',
-  'meals:getRange',
-  'meals:set',
   'chores:list',
   'chores:create',
   'chores:update',
@@ -25,5 +23,6 @@ export const COMPANION_CHANNELS: ReadonlySet<IpcChannel> = new Set<IpcChannel>([
   'chores:uncomplete',
   'stars:balances',
   'events:getOccurrences',
-  'people:list'
+  'people:list',
+  'dailyBrief:get'
 ])

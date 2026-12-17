@@ -94,7 +94,7 @@ const homeTileSchema = z.object({
     'choresProgress',
     'starBalances',
     'list',
-    'meals',
+    'dailyBrief',
     'clock',
     'photo',
     'news',
@@ -202,26 +202,42 @@ const compatibleAssignees = (input: { personId?: string; personIds?: string[] })
 
 export const choreCreateSchema = z.object({
   title: z.string().trim().min(1).max(120),
+  description: z.string().max(2000).nullable().optional(),
   personId: id.optional(),
   personIds: assigneeIds.optional(),
+  upForGrabs: z.boolean().optional(),
   starsValue: z.number().int().min(0).max(99),
   recurrence: recurrenceSchema.nullish(),
   anchorDate: isoDate.optional(),
+  deadlineDate: isoDate.nullable().optional(),
   routine: routine.optional()
-}).refine((input) => input.personId !== undefined || input.personIds !== undefined, 'Choose at least one person')
-  .refine(compatibleAssignees, 'Provide one consistent set of assignees')
+}).refine(
+  (input) => input.upForGrabs
+    ? input.personId === undefined && input.personIds === undefined
+    : input.personId !== undefined || input.personIds !== undefined,
+  'Choose people or mark the chore Up for Grabs'
+).refine((input) => input.upForGrabs || compatibleAssignees(input), 'Provide one consistent set of assignees')
 
 export const choreUpdateSchema = z.object({
   id,
   title: z.string().trim().min(1).max(120).optional(),
+  description: z.string().max(2000).nullable().optional(),
   personId: id.optional(),
   personIds: assigneeIds.optional(),
+  upForGrabs: z.boolean().optional(),
   starsValue: z.number().int().min(0).max(99).optional(),
   recurrence: recurrenceSchema.nullable().optional(),
   anchorDate: isoDate.optional(),
+  deadlineDate: isoDate.nullable().optional(),
   routine: routine.optional(),
   active: z.boolean().optional()
-}).refine(compatibleAssignees, 'Provide one consistent set of assignees')
+}).refine(
+  (input) => input.upForGrabs !== true || (input.personId === undefined && input.personIds === undefined),
+  'Up for Grabs chores cannot have assigned people'
+).refine(
+  (input) => input.upForGrabs !== false || input.personId !== undefined || input.personIds !== undefined,
+  'Choose people when turning off Up for Grabs'
+).refine((input) => input.upForGrabs === true || compatibleAssignees(input), 'Provide one consistent set of assignees')
 
 export const choreDaySchema = z.object({ date: isoDate })
 export const choreCheckSchema = z.object({ choreId: id, date: isoDate, personId: id.optional() })

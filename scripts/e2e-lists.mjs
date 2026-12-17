@@ -1,5 +1,4 @@
-// E2E: lists (create, add item, check off) and meal planning (set dinner,
-// see it on the week grid) through the real UI.
+// E2E: lists (create, add item, check off) and the Daily Brief home tile.
 import { _electron as electron } from 'playwright-core'
 import { waitForBoot } from './e2e-lib.mjs'
 import { createRequire } from 'node:module'
@@ -35,15 +34,17 @@ try {
   await page.waitForSelector('text=Clear 1 done', { timeout: 5000 })
   await page.screenshot({ path: 'shots/lists.png' })
 
-  // Meals: set tonight's dinner from the week view
-  await page.getByRole('button', { name: 'Week', exact: true }).click()
-  await page.getByRole('button', { name: '+ Meals' }).first().click()
-  await page.getByPlaceholder("What's for dinner?").fill('Tacos')
-  await page.getByRole('button', { name: 'Save', exact: true }).click()
-  await page.waitForSelector('text=Tacos', { timeout: 5000 })
-  await page.screenshot({ path: 'shots/meals.png' })
+  // Daily Brief replaces the old meal planner on the home screen
+  await page.getByRole('button', { name: 'Home', exact: true }).click()
+  const brief = page.locator('[data-tile-type="dailyBrief"]')
+  await brief.waitFor({ timeout: 5000 })
+  await brief.getByText('Joke', { exact: true }).waitFor()
+  await brief.getByText('Word of day', { exact: true }).waitFor()
+  await brief.getByText('Premier League', { exact: true }).waitFor()
+  if (await page.locator('[data-tile-type="meals"]').count()) throw new Error('legacy meals tile rendered')
+  await page.screenshot({ path: 'shots/daily-brief.png' })
 
-  console.log('LISTS+MEALS E2E PASS: list item checked, dinner visible on the week grid')
+  console.log('LISTS+DAILY BRIEF E2E PASS: list item checked and replacement home tile displayed')
 } finally {
   await app.close()
   rmSync(userData, { recursive: true, force: true })

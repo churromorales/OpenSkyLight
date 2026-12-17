@@ -4,7 +4,7 @@ export interface PresetFeed {
   id: string
   label: string
   url: string
-  region: 'us' | 'world'
+  region: 'us' | 'world' | 'kids' | 'sports'
 }
 
 export const PRESET_FEEDS: PresetFeed[] = [
@@ -19,7 +19,15 @@ export const PRESET_FEEDS: PresetFeed[] = [
   { id: 'bbc', label: 'BBC World', url: 'https://feeds.bbci.co.uk/news/world/rss.xml', region: 'world' },
   { id: 'guardian', label: 'The Guardian World', url: 'https://www.theguardian.com/world/rss', region: 'world' },
   { id: 'aljazeera', label: 'Al Jazeera', url: 'https://www.aljazeera.com/xml/rss/all.xml', region: 'world' },
-  { id: 'dw', label: 'DW News (English)', url: 'https://rss.dw.com/rdf/rss-en-all', region: 'world' }
+  { id: 'dw', label: 'DW News (English)', url: 'https://rss.dw.com/rdf/rss-en-all', region: 'world' },
+  // Fixed feeds used by the Daily Brief, not the general-purpose News tile.
+  { id: 'newsround', label: 'BBC Newsround', url: 'https://feeds.bbci.co.uk/newsround/rss.xml', region: 'kids' },
+  {
+    id: 'premier-league',
+    label: 'BBC Sport · Premier League',
+    url: 'https://feeds.bbci.co.uk/sport/football/premier-league/rss.xml',
+    region: 'sports'
+  }
 ]
 
 export function presetById(id: string): PresetFeed | undefined {

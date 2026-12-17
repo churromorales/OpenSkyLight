@@ -73,6 +73,7 @@
   height: 100%;
   overflow: auto;
   overscroll-behavior: contain;
+  touch-action: none;
 }
 
 .calendar-scroll::-webkit-scrollbar {
@@ -224,23 +225,6 @@
   background: #e56b5d;
 }
 
-.calendar-meal-row {
-  position: sticky;
-  bottom: 0;
-  z-index: 25;
-  min-height: 48px;
-  border-top: 1px solid var(--calendar-grid-line);
-  background: var(--calendar-surface);
-}
-
-.calendar-meal-row button {
-  min-height: 48px;
-}
-
-.calendar-meal-row button > span {
-  font-size: 14px;
-}
-
 @media (min-width: 1600px) {
   .app-sidebar { width: 96px; }
   .sidebar-button { min-height: 76px; font-size: 14px; gap: 7px; }
@@ -260,8 +244,6 @@
   .calendar-event[data-overlapping-event="true"] > span:first-child { font-size: 18px; line-height: 21px; }
   .calendar-event[data-overlapping-event="true"] > span:nth-child(2) { font-size: 13px; line-height: 16px; }
   .calendar-event-timed > span:last-child > span { width: 26px; height: 26px; }
-  .calendar-meal-row button { min-height: 56px; }
-  .calendar-meal-row button > span { font-size: 16px; }
 }
 
 .dark body::before {

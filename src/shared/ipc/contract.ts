@@ -1,5 +1,6 @@
 import type { WhiteboardDocument } from '../whiteboard'
 import type { GooglePhotosStatus } from '../googlePhotos'
+import type { DailyBriefDto } from '../dailyBrief'
 import type {
   AppSettings,
   CalendarCreateInput,
@@ -139,6 +140,7 @@ export type IpcContract = {
       fetchedAt: string
     }
   }
+  'dailyBrief:get': { req: void; res: DailyBriefDto }
 
   'birdnet:getDetections': {
     req: { url: string }
