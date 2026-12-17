@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "electron-vite dev --watch",
     "dev:windowed": "electron-vite dev --watch -- --windowed",
+    "dev:kiosk": "electron-vite dev --watch -- --kiosk",
     "dev:companion": "vite --config companion.vite.config.ts",
     "build": "electron-vite build && npm run build:companion",
     "build:companion": "vite build --config companion.vite.config.ts",

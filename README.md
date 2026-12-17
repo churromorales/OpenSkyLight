@@ -295,7 +295,7 @@ Tested on Linux Mint 22 (Ubuntu 24.04 base) on an X11 session.
 ```bash
 npm install        # also rebuilds better-sqlite3 for Electron
 npm run dev        # windowed dev mode; hot reload UI, restart Electron on backend changes
-npm run dev -- --kiosk   # fullscreen kiosk in dev
+npm run dev:kiosk  # fullscreen kiosk in dev; close any running dev instance first
 npm run dev:companion    # companion web app with hot reload (proxies /api to a running kiosk)
 npm test           # unit tests (run inside Electron's Node for the native module)
 npm run typecheck
