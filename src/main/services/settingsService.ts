@@ -17,7 +17,15 @@ export function createSettingsService(db: AppDb) {
         // ignore corrupt values; defaults win
       }
     }
-    return { ...DEFAULT_SETTINGS, ...stored } as AppSettings
+    const storedScreensaver =
+      stored.screensaver && typeof stored.screensaver === 'object' && !Array.isArray(stored.screensaver)
+        ? stored.screensaver as Partial<AppSettings['screensaver']>
+        : {}
+    return {
+      ...DEFAULT_SETTINGS,
+      ...stored,
+      screensaver: { ...DEFAULT_SETTINGS.screensaver, ...storedScreensaver }
+    } as AppSettings
   }
 
   /** Raw access for internal (non-renderer) keys like encrypted credentials. */

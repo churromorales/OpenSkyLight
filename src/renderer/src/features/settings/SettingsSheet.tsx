@@ -1259,7 +1259,8 @@ function ScreensaverSection() {
   const { data: settings } = useSettings()
   const mutation = useSettingsMutation()
   const source = settings?.screensaver.source ?? 'local'
-  const photos = useGooglePhotosStatus(source === 'googlePhotos')
+  const mode = settings?.screensaver.mode ?? 'photos'
+  const photos = useGooglePhotosStatus(mode === 'photos' && source === 'googlePhotos')
   if (!settings) return null
   const ss = settings.screensaver
 
@@ -1271,31 +1272,40 @@ function ScreensaverSection() {
 
   return (
     <div>
-      <FieldLabel>Photo screensaver</FieldLabel>
+      <FieldLabel>Screensaver</FieldLabel>
       <div className="flex flex-col gap-3 rounded-2xl bg-paper-deep/50 p-4">
         <SegmentedControl
-          options={[{ value: 'local', label: 'Local folder' }, { value: 'googlePhotos', label: 'Google Photos' }]}
-          value={source}
-          onChange={(next) => mutation.mutate({ screensaver: { ...ss, source: next } })}
+          options={[{ value: 'photos', label: 'Photos' }, { value: 'dancingPoop', label: 'Dancing poop' }]}
+          value={mode}
+          onChange={(next) => mutation.mutate({ screensaver: { ...ss, mode: next } })}
         />
-        {source === 'googlePhotos' ? (
+        {mode === 'photos' && (
           <>
-            {photos.error && <p role="status" className="text-sm font-bold text-ember-deep">{photos.error.message}</p>}
-            <GooglePhotosSettings status={photos.data} />
+            <SegmentedControl
+              options={[{ value: 'local', label: 'Local folder' }, { value: 'googlePhotos', label: 'Google Photos' }]}
+              value={source}
+              onChange={(next) => mutation.mutate({ screensaver: { ...ss, source: next } })}
+            />
+            {source === 'googlePhotos' ? (
+              <>
+                {photos.error && <p role="status" className="text-sm font-bold text-ember-deep">{photos.error.message}</p>}
+                <GooglePhotosSettings status={photos.data} />
+              </>
+            ) : (
+              <div className="flex items-center gap-3">
+                <span className="min-w-0 flex-1 truncate text-base font-bold text-ink-soft">
+                  {ss.folder ?? 'No photo folder chosen'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void pickFolder()}
+                  className="pressable rounded-full border-2 border-line bg-card px-4 py-1.5 text-sm font-bold text-ink-soft"
+                >
+                  Choose folder
+                </button>
+              </div>
+            )}
           </>
-        ) : (
-        <div className="flex items-center gap-3">
-          <span className="min-w-0 flex-1 truncate text-base font-bold text-ink-soft">
-            {ss.folder ?? 'No photo folder chosen'}
-          </span>
-          <button
-            type="button"
-            onClick={() => void pickFolder()}
-            className="pressable rounded-full border-2 border-line bg-card px-4 py-1.5 text-sm font-bold text-ink-soft"
-          >
-            Choose folder
-          </button>
-        </div>
         )}
         <div className="flex items-end gap-6">
           <div>
@@ -1310,7 +1320,7 @@ function ScreensaverSection() {
           <div className="flex-1" />
           <BigButton
             variant="ghost"
-            disabled={source === 'googlePhotos' ? !photos.data?.photoCount : !ss.folder}
+            disabled={mode === 'photos' && (source === 'googlePhotos' ? !photos.data?.photoCount : !ss.folder)}
             onClick={() => void ipcInvoke('kiosk:previewScreensaver', undefined)}
           >
             Preview

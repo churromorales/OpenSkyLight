@@ -6,6 +6,7 @@ import { useSettings } from '../../api/hooks'
 import { ZONE } from '../../stores/uiStore'
 import { useKioskState } from '../../stores/kioskStore'
 import { useActivityReporter } from './activityReporter'
+import { DancingPoopScreensaver } from './DancingPoopScreensaver'
 
 const WAKE_OVERRIDE_MS = 5 * 60 * 1000
 const SLIDE_MS = 12_000
@@ -21,13 +22,15 @@ function useClock(): DateTime {
 }
 
 function ScreensaverOverlay({ onDismiss }: { onDismiss: () => void }) {
+  const { data: settings } = useSettings()
+  const mode = settings?.screensaver.mode ?? 'photos'
   const { data: photos = [] } = useQuery({
     queryKey: ['screensaverPhotos'],
     queryFn: () => ipcInvoke('screensaver:listPhotos', undefined),
     staleTime: 60_000,
-    refetchInterval: 60_000
+    refetchInterval: 60_000,
+    enabled: mode === 'photos'
   })
-  const { data: settings } = useSettings()
   const [index, setIndex] = useState(0)
   const now = useClock()
   const timeFormat = settings?.timeFormat ?? '12h'
@@ -40,6 +43,8 @@ function ScreensaverOverlay({ onDismiss }: { onDismiss: () => void }) {
 
   const current = photos.length > 0 ? photos[index % photos.length] : null
   const next = photos.length > 1 ? photos[(index + 1) % photos.length] : null
+
+  if (mode === 'dancingPoop') return <DancingPoopScreensaver onDismiss={onDismiss} />
 
   return (
     <div className="fixed inset-0 z-[80] cursor-none bg-black" onPointerDown={onDismiss}>

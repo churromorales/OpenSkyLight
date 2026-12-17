@@ -522,6 +522,302 @@ body::before {
 .timer-finished-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 30px; }
 @keyframes timer-panel-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes timer-celebrate { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+
+.dancing-poop-character {
+  width: clamp(88px, 12vh, 180px);
+  height: clamp(108px, 15vh, 220px);
+  transition:
+    left 1.5s cubic-bezier(.22, .8, .35, 1),
+    top 1.5s cubic-bezier(.22, .8, .35, 1),
+    transform .6s ease;
+}
+
+.dancing-poop-screensaver {
+  background-color: rgba(0, 0, 0, .22);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.dancing-poop-limbs {
+  overflow: visible;
+  fill: none;
+  stroke: #e9c08c;
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.dancing-poop-figure {
+  transform-origin: 50% 50%;
+}
+
+.dancing-poop-emoji {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  font-size: clamp(4rem, 10vh, 10rem);
+  line-height: 1;
+  transform: translateX(-50%);
+  transform-origin: 50% 80%;
+}
+
+.poop-arm,
+.poop-leg {
+  transform-box: fill-box;
+}
+
+.poop-arm-left { transform-origin: 100% 100%; }
+.poop-arm-right { transform-origin: 0% 100%; }
+.poop-leg-left { transform-origin: 100% 0%; }
+.poop-leg-right { transform-origin: 0% 0%; }
+
+[data-dance-move='dance'] .dancing-poop-figure {
+  animation: poop-figure-dance 700ms ease-in-out infinite alternate;
+}
+
+[data-dance-move='march'] .dancing-poop-figure {
+  animation: poop-figure-march 340ms ease-in-out infinite alternate;
+}
+
+[data-dance-move='march'] .poop-leg-left {
+  animation: poop-march 340ms ease-in-out infinite alternate;
+}
+
+[data-dance-move='march'] .poop-leg-right {
+  animation: poop-march 340ms ease-in-out infinite alternate-reverse;
+}
+
+[data-dance-move='twerk'] .dancing-poop-figure {
+  animation: poop-figure-twerk 260ms ease-in-out infinite alternate;
+}
+
+[data-dance-move='twerk'] .poop-leg-left {
+  animation: poop-shimmy 260ms ease-in-out infinite alternate;
+}
+
+[data-dance-move='twerk'] .poop-leg-right {
+  animation: poop-shimmy 260ms ease-in-out infinite alternate-reverse;
+}
+
+[data-dance-move='skip'] .dancing-poop-figure {
+  animation: poop-figure-skip 620ms ease-in-out infinite;
+}
+
+[data-dance-move='hip-hop'] .poop-arm-left {
+  animation: poop-arm-left 420ms ease-in-out infinite alternate;
+}
+
+[data-dance-move='hip-hop'] .poop-arm-right {
+  animation: poop-arm-right 420ms ease-in-out infinite alternate;
+}
+
+[data-dance-move='hip-hop'] .dancing-poop-figure {
+  animation: poop-figure-hip-hop 420ms ease-in-out infinite alternate;
+}
+
+.poop-costume-transition {
+  transform-origin: 50% 55%;
+  transform-style: preserve-3d;
+  animation: poop-costume-change 900ms cubic-bezier(.17, .84, .24, 1.25) both;
+  backface-visibility: visible;
+}
+
+.poop-costume-sparkle {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  color: #fff6a8;
+  font-size: clamp(1.7rem, 4vh, 3rem);
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: 0 0 8px #fff, 0 0 22px #ffb52e, 0 0 38px #ff62ab;
+  transform: translate(-50%, -50%) scale(.2) rotate(-70deg);
+  animation: poop-costume-sparkle 900ms ease-out both;
+}
+
+.soccer-goal {
+  width: clamp(150px, 22vw, 290px);
+  height: auto;
+  overflow: visible;
+  transform: translate(-50%, -50%) scale(.72);
+  transform-origin: 50% 70%;
+  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, .38));
+  animation: soccer-goal-arrive 650ms cubic-bezier(.2, .9, .25, 1.15) both;
+}
+
+.soccer-ball {
+  z-index: 2;
+  font-size: clamp(1.6rem, 4vh, 3rem);
+  line-height: 1;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .4));
+  animation: soccer-ball-shot 1.1s cubic-bezier(.22, .75, .28, 1) 1.15s both;
+}
+
+.soccer-goal-flash {
+  z-index: 3;
+  color: #fff6a0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4vh, 3.4rem);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 3px 8px #45240b, 0 0 16px #ffcc3e;
+  transform: translate(-50%, -50%) scale(.25) rotate(-12deg);
+  opacity: 0;
+  animation: soccer-goal-flash 1.2s cubic-bezier(.18, .9, .22, 1.2) 2.1s both;
+}
+
+.dancing-poop-character[data-poop-costume='soccer'] .poop-leg-right {
+  animation: poop-soccer-kick 760ms cubic-bezier(.35, .05, .25, 1) 900ms both;
+}
+
+.dancing-poop-word {
+  display: flex;
+  width: clamp(190px, 21vw, 320px);
+  flex-direction: column;
+  gap: 3px;
+  border: 2px solid #d3aa69;
+  border-radius: 14px 14px 18px 18px;
+  background: rgba(255, 248, 225, .97);
+  padding: 12px 16px 14px;
+  color: #423129;
+  box-shadow: 0 8px 24px #0005;
+  transform: translate(-50%, -50%) rotate(-2deg);
+  animation: poop-word-pop 550ms cubic-bezier(.2, .9, .3, 1.2) both;
+}
+
+.dancing-poop-word-label {
+  font-size: clamp(.7rem, 1.1vw, .95rem);
+  font-weight: 900;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: #8b6443;
+}
+
+.dancing-poop-word [data-word-value] {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2vw, 1.8rem);
+  line-height: 1.1;
+}
+
+.dancing-poop-word [data-word-definition] {
+  font-size: clamp(.8rem, 1.2vw, 1rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+@keyframes poop-figure-dance {
+  from { transform: rotate(-6deg) translateY(0); }
+  to { transform: rotate(6deg) translateY(-.08em); }
+}
+
+@keyframes poop-march {
+  from { transform: rotate(-28deg); }
+  to { transform: rotate(32deg); }
+}
+
+@keyframes poop-figure-march {
+  from { transform: translateY(0) rotate(-2deg); }
+  to { transform: translateY(-.05em) rotate(2deg); }
+}
+
+@keyframes poop-figure-twerk {
+  from { transform: rotate(-3deg) scaleX(.96) translateY(0); }
+  to { transform: rotate(3deg) scaleX(1.04) translateY(-.04em); }
+}
+
+@keyframes poop-shimmy {
+  from { transform: rotate(-13deg); }
+  to { transform: rotate(13deg); }
+}
+
+@keyframes poop-figure-skip {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-.18em) rotate(5deg); }
+}
+
+@keyframes poop-arm-left {
+  from { transform: rotate(-35deg); }
+  to { transform: rotate(70deg); }
+}
+
+@keyframes poop-arm-right {
+  from { transform: rotate(35deg); }
+  to { transform: rotate(-70deg); }
+}
+
+@keyframes poop-figure-hip-hop {
+  from { transform: rotate(-5deg) translateY(0); }
+  to { transform: rotate(5deg) translateY(-.08em); }
+}
+
+@keyframes poop-word-pop {
+  from { opacity: 0; transform: translate(-50%, -35%) rotate(-8deg) scale(.72); }
+  to { opacity: 1; transform: translate(-50%, -50%) rotate(-2deg) scale(1); }
+}
+
+@keyframes poop-costume-change {
+  0% { opacity: 0; filter: blur(10px) brightness(2.2) saturate(1.8); transform: perspective(500px) rotateY(88deg) scale(.45); }
+  34% { opacity: 1; filter: blur(0) brightness(1.45) saturate(1.5); transform: perspective(500px) rotateY(-18deg) scale(1.17); }
+  58% { filter: brightness(1.2) saturate(1.25); transform: perspective(500px) rotateY(9deg) scale(.96); }
+  78% { transform: perspective(500px) rotateY(-4deg) scale(1.035); }
+  100% { opacity: 1; filter: none; transform: perspective(500px) rotateY(0) scale(1); }
+}
+
+@keyframes poop-costume-sparkle {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.2) rotate(-70deg); }
+  32% { opacity: 1; transform: translate(-50%, -50%) scale(1.4) rotate(25deg); }
+  66% { opacity: .9; transform: translate(-50%, -50%) scale(.85) rotate(105deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2) rotate(160deg); }
+}
+
+@keyframes soccer-goal-arrive {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.72) rotateY(-28deg); }
+  65% { opacity: 1; transform: translate(-50%, -50%) scale(1.08) rotateY(5deg); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotateY(0); }
+}
+
+@keyframes soccer-ball-shot {
+  0% { transform: translate(-50%, -50%) translate(0, 0) rotate(0) scale(1); }
+  72% { transform: translate(-50%, -50%) translate(calc(var(--kick-x) * .78), calc(var(--kick-y) * .78 - 7vh)) rotate(430deg) scale(.8); }
+  100% { transform: translate(-50%, -50%) translate(var(--kick-x), var(--kick-y)) rotate(650deg) scale(.62); }
+}
+
+@keyframes soccer-goal-flash {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.25) rotate(-12deg); }
+  22% { opacity: 1; transform: translate(-50%, -50%) scale(1.22) rotate(5deg); }
+  38% { transform: translate(-50%, -50%) scale(1) rotate(-3deg); }
+  75% { opacity: 1; transform: translate(-50%, -50%) scale(1.04) rotate(2deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.82) rotate(0); }
+}
+
+@keyframes poop-soccer-kick {
+  0%, 100% { transform: rotate(0); }
+  36% { transform: rotate(12deg); }
+  62% { transform: rotate(-54deg); }
+  82% { transform: rotate(24deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dancing-poop-character {
+    transition: none;
+  }
+
+  .dancing-poop-character *,
+  .dancing-poop-soccer-scene *,
+  .dancing-poop-word {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .soccer-goal {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+
+  .soccer-goal-flash {
+    display: none;
+  }
+}
 @media (max-width: 700px) {
   .timer-panel { top: 8px; right: 8px; width: calc(100% - 16px); max-height: calc(100dvh - 16px - var(--osk-height, 0px)); }
   .timer-panel-body { grid-template-columns: 1fr; }

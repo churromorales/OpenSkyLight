@@ -155,7 +155,8 @@ export const settingsPatchSchema = z.object({
       screensaver: z.object({
         folder: z.string().nullable(),
         idleMinutes: z.number().int().min(1).max(120),
-        source: z.enum(['local', 'googlePhotos']).optional()
+        source: z.enum(['local', 'googlePhotos']).optional(),
+        mode: z.enum(['photos', 'dancingPoop']).optional()
       }).optional(),
       launchOnStartup: z.boolean().optional(),
       companion: z.object({ enabled: z.boolean(), port: z.number().int().min(1024).max(65535) }).optional()

@@ -319,7 +319,12 @@ export interface AppSettings {
   theme: 'light' | 'dark' | 'auto'
   weather: { lat: number; lon: number; label: string } | null
   sleep: { enabled: boolean; start: string; end: string }
-  screensaver: { folder: string | null; idleMinutes: number; source?: 'local' | 'googlePhotos' }
+  screensaver: {
+    folder: string | null
+    idleMinutes: number
+    source?: 'local' | 'googlePhotos'
+    mode: 'photos' | 'dancingPoop'
+  }
   launchOnStartup: boolean
   homeLayout: HomeTile[]
   whiteboardEnabled: boolean
@@ -337,7 +342,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'auto',
   weather: null,
   sleep: { enabled: false, start: '21:30', end: '06:30' },
-  screensaver: { folder: null, idleMinutes: 10, source: 'local' },
+  screensaver: { folder: null, idleMinutes: 10, source: 'local', mode: 'photos' },
   launchOnStartup: false,
   homeLayout: DEFAULT_HOME_LAYOUT,
   whiteboardEnabled: false,
