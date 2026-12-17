@@ -256,7 +256,7 @@ function SyncStatusRow() {
   const { data: status } = useSyncStatus()
   const syncNow = useSyncNow()
   if (!status) return null
-  const dot = status.state === 'error' ? 'bg-ember' : status.state === 'syncing' ? 'bg-sun' : 'bg-[#46A758]'
+  const dot = status.state === 'error' ? 'bg-ember' : status.state === 'syncing' ? 'bg-sun' : 'bg-success'
   const label =
     status.state === 'syncing' ? 'Syncing…' : status.state === 'error' ? (status.lastError ?? 'Sync error') : 'Up to date'
   return (
@@ -604,7 +604,7 @@ function StarBalanceEditor({ person, balance }: { person: PersonDto; balance: nu
         aria-label={`Save ${person.name}'s star balance`}
         disabled={amount === null || amount === balance || mutation.isPending}
         onClick={() => amount !== null && mutation.mutate({ personId: person.id, balance: amount })}
-        className="pressable min-h-14 rounded-2xl bg-ember px-5 text-lg font-bold text-white disabled:opacity-40"
+        className="pressable min-h-14 rounded-2xl bg-accent px-5 text-lg font-bold text-white disabled:opacity-40"
       >
         Save balance
       </button>
@@ -702,7 +702,7 @@ function ChoresTab() {
                 <span className="min-w-0 flex-1 truncate text-lg font-bold">
                   {peopleById.get(r.personId)?.name ?? 'Someone'} → {r.rewardTitle}
                 </span>
-                <span className="text-base font-extrabold text-ember-deep">★ {r.starsSpent}</span>
+                <span className="text-base font-extrabold text-sun-deep">★ {r.starsSpent}</span>
                 <BigButton onClick={() => rewardMutations.grant.mutate({ redemptionId: r.id })}>Grant</BigButton>
               </div>
             ))}
@@ -730,7 +730,7 @@ function ChoresTab() {
                     {c.routine ? ` · ${c.routine}` : ''}
                   </span>
                 </span>
-                {c.starsValue > 0 && <span className="text-base font-extrabold text-ember-deep">★ {c.starsValue}</span>}
+                {c.starsValue > 0 && <span className="text-base font-extrabold text-sun-deep">★ {c.starsValue}</span>}
               </button>
             )
           })}
@@ -760,7 +760,7 @@ function ChoresTab() {
               className="pressable flex items-center gap-3 rounded-2xl bg-paper-deep/50 p-3 text-left"
             >
               <span className="min-w-0 flex-1 truncate text-lg font-bold">{r.title}</span>
-              <span className="text-base font-extrabold text-ember-deep">★ {r.costStars}</span>
+              <span className="text-base font-extrabold text-sun-deep">★ {r.costStars}</span>
             </button>
           ))}
           <BigButton
@@ -863,7 +863,7 @@ function ChoresTab() {
                       type="button"
                       onClick={() => setWeekdays(on ? weekdays.filter((d) => d !== i) : [...weekdays, i])}
                       className={`pressable flex h-11 w-11 items-center justify-center rounded-full text-base font-extrabold ${
-                        on ? 'bg-ember text-white' : 'bg-paper-deep text-ink-soft'
+                        on ? 'bg-accent text-white' : 'bg-paper-deep text-ink-soft'
                       }`}
                     >
                       {label}

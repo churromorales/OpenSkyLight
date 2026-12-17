@@ -5,10 +5,10 @@ import { useMealMutations, useMeals } from '../api/hooks'
 import { Card, PrimaryButton, TextInput } from '../components/ui'
 
 const SLOT_COLORS: Record<MealSlotKind, string> = {
-  breakfast: '#FFB224',
-  lunch: '#46A758',
-  dinner: '#D95B3A',
-  snack: '#6E56CF'
+  breakfast: '#EAD7A7',
+  lunch: '#DDEEE3',
+  dinner: '#EDB9B5',
+  snack: '#E2D3DE'
 }
 
 export function MealsPage() {

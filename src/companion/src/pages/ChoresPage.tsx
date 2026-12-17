@@ -141,7 +141,7 @@ function NewChoreForm({
               aria-pressed={personIds.includes(p.id)}
               onClick={() => setPersonIds(personIds.includes(p.id) ? personIds.filter((personId) => personId !== p.id) : [...personIds, p.id])}
               className={`pressable flex items-center gap-1.5 rounded-full py-1 pr-3 pl-1 text-sm font-extrabold ${
-                personIds.includes(p.id) ? 'bg-ember text-white' : 'bg-paper-deep text-ink-soft'
+                personIds.includes(p.id) ? 'bg-accent text-white' : 'bg-paper-deep text-ink-soft'
               }`}
             >
               <PersonAvatar name={p.name} color={p.color} avatar={p.avatar} size="sm" />

@@ -30,7 +30,7 @@ export const calendars = sqliteTable('calendars', {
   googleCalendarId: text('google_calendar_id'),
   icsUrl: text('ics_url'),
   name: text('name').notNull(),
-  color: text('color').notNull().default('#0091FF'),
+  color: text('color').notNull().default('#C7DCE7'),
   readOnly: integer('read_only', { mode: 'boolean' }).notNull().default(false),
   visible: integer('visible', { mode: 'boolean' }).notNull().default(true),
   syncToken: text('sync_token'),
@@ -165,7 +165,7 @@ export const rewardRedemptions = sqliteTable('reward_redemptions', {
 export const lists = sqliteTable('lists', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
-  color: text('color').notNull().default('#0091FF'),
+  color: text('color').notNull().default('#C7DCE7'),
   kind: text('kind', { enum: ['grocery', 'todo', 'custom'] }).notNull().default('custom'),
   sortOrder: integer('sort_order').notNull().default(0),
   deletedAt: text('deleted_at')

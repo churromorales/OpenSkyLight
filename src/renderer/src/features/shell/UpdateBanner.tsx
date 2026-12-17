@@ -21,7 +21,7 @@ export function UpdateBanner() {
       <button
         type="button"
         onClick={() => void ipcInvoke('app:installUpdate', undefined)}
-        className="pressable rounded-full bg-ember px-4 py-1.5 text-sm font-bold text-white"
+        className="pressable rounded-full bg-accent px-4 py-1.5 text-sm font-bold text-white"
       >
         Restart now
       </button>

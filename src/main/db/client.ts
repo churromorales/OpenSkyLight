@@ -30,7 +30,7 @@ function seedDefaults(db: AppDb): void {
         id: uuidv7(),
         provider: 'local',
         name: 'Family',
-        color: '#0091FF',
+        color: '#C7DCE7',
         readOnly: false,
         visible: true
       })

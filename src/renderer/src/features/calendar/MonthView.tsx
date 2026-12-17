@@ -49,7 +49,7 @@ export function MonthView() {
             >
               <span
                 className={`mb-1 flex h-8 w-8 items-center justify-center rounded-full font-display text-lg ${
-                  today ? 'bg-ember text-white' : inMonth ? 'text-ink' : 'text-ink-faint'
+                  today ? 'bg-accent text-white' : inMonth ? 'text-ink' : 'text-ink-faint'
                 }`}
               >
                 {day.day}

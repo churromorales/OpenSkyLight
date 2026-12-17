@@ -33,7 +33,7 @@ export function CheckCircle({
         className={`flex h-7 w-7 items-center justify-center rounded-full border-2 transition-colors ${
           checked ? 'border-transparent text-white' : 'border-line bg-transparent'
         }`}
-        style={checked ? { backgroundColor: color ?? 'var(--color-ember)' } : undefined}
+        style={checked ? { backgroundColor: color ?? 'var(--color-accent)' } : undefined}
       >
         {checked && (
           <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -90,7 +90,7 @@ export function PrimaryButton({
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className="pressable min-h-11 rounded-xl bg-ember px-4 text-base font-extrabold text-white disabled:opacity-40"
+      className="pressable min-h-11 rounded-xl bg-accent px-4 text-base font-extrabold text-white disabled:opacity-40"
     >
       {children}
     </button>
@@ -138,7 +138,7 @@ export function TextInput({
       autoFocus={autoFocus}
       inputMode={inputMode}
       enterKeyHint="done"
-      className="min-h-11 w-full min-w-0 rounded-xl border border-line bg-paper px-3 text-base font-semibold outline-none placeholder:text-ink-faint focus:border-ember"
+      className="min-h-11 w-full min-w-0 rounded-xl border border-line bg-paper px-3 text-base font-semibold outline-none placeholder:text-ink-faint focus:border-accent"
     />
   )
 }

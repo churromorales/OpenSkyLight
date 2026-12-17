@@ -8,7 +8,7 @@ export function Sidebar() {
   const calendar = ['day', 'week', 'month', 'agenda'].includes(view)
   return (
     <aside className="app-sidebar">
-      <div className="flex h-20 shrink-0 items-center justify-center text-ember" aria-label="OpenSkyLight"><SunIcon size={30} /></div>
+      <div className="flex h-20 shrink-0 items-center justify-center text-accent" aria-label="OpenSkyLight"><SunIcon size={30} /></div>
       <nav aria-label="Main navigation" className="flex flex-1 flex-col gap-2 px-2">
         <button type="button" onClick={() => setView('home')} aria-current={view === 'home' ? 'page' : undefined} className={`sidebar-button ${view === 'home' ? 'sidebar-button-active' : ''}`}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z" /></svg>

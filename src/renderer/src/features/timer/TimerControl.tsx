@@ -22,7 +22,15 @@ function Dial({ remaining, duration, paused, ringing, small = false }: {
   remaining: number; duration: number; paused?: boolean; ringing?: boolean; small?: boolean
 }) {
   const fraction = Math.max(0, Math.min(1, remaining / Math.max(1, duration)))
-  const color = ringing ? '#d95b3a' : paused ? '#a89f8d' : fraction > 0.5 ? '#329c95' : fraction > 0.2 ? '#d9a137' : '#d95b3a'
+  const color = ringing
+    ? 'var(--color-ember)'
+    : paused
+      ? 'var(--color-ink-faint)'
+      : fraction > 0.5
+        ? 'var(--color-accent)'
+        : fraction > 0.2
+          ? 'var(--color-sun)'
+          : 'var(--color-ember)'
   return (
     <div
       className={`timer-dial ${small ? 'timer-dial-small' : ''} ${ringing ? 'timer-dial-ringing' : ''}`}

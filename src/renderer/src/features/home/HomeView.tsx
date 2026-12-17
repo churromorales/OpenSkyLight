@@ -113,7 +113,7 @@ export function HomeView() {
               style={{ ...grid.tileStyle(tile), touchAction: 'none' }}
               {...grid.tileHandlers(tile.id)}
               className={`rounded-card bg-card p-4 shadow-card select-none ${
-                isActive ? 'ring-4 ring-ember' : 'ring-2 ring-ember/50'
+                isActive ? 'ring-4 ring-accent' : 'ring-2 ring-accent/50'
               } overflow-hidden`}
             >
               <TileBody tile={tile} compact={compact} />
@@ -147,7 +147,7 @@ export function HomeView() {
         {!showWhiteboard && grid.ghost && (
           <div
             className={`pointer-events-none absolute z-10 rounded-card border-[3px] border-dashed ${
-              grid.ghost.valid ? 'border-ember bg-ember/15' : 'border-ember-deep/60 bg-ember-deep/10'
+              grid.ghost.valid ? 'border-accent bg-accent/15' : 'border-ember-deep/60 bg-ember-deep/10'
             }`}
             style={{ left: grid.ghost.left, top: grid.ghost.top, width: grid.ghost.width, height: grid.ghost.height }}
           />

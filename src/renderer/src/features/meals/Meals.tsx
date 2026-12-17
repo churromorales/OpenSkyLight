@@ -7,10 +7,10 @@ import { OskInput } from '../../components/Osk'
 import { ZONE } from '../../stores/uiStore'
 
 export const SLOT_META: Record<MealSlotKind, { letter: string; label: string; color: string }> = {
-  breakfast: { letter: 'B', label: 'Breakfast', color: '#FFB224' },
-  lunch: { letter: 'L', label: 'Lunch', color: '#46A758' },
-  dinner: { letter: 'D', label: 'Dinner', color: '#D95B3A' },
-  snack: { letter: 'S', label: 'Snack', color: '#6E56CF' }
+  breakfast: { letter: 'B', label: 'Breakfast', color: '#EAD7A7' },
+  lunch: { letter: 'L', label: 'Lunch', color: '#DDEEE3' },
+  dinner: { letter: 'D', label: 'Dinner', color: '#EDB9B5' },
+  snack: { letter: 'S', label: 'Snack', color: '#E2D3DE' }
 }
 
 /** Meals for the days covered by a UTC instant range (as used by calendar views). */

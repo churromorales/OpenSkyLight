@@ -77,7 +77,7 @@ export function WeatherButton() {
                 <span className="text-lg font-bold">{d.high}°</span>
                 <span className="text-base font-bold text-ink-faint">{d.low}°</span>
                 {d.precipProb !== null && d.precipProb > 20 && (
-                  <span className="text-xs font-extrabold text-[#0091FF]">{d.precipProb}%</span>
+                  <span className="text-xs font-extrabold text-accent">{d.precipProb}%</span>
                 )}
               </div>
             )

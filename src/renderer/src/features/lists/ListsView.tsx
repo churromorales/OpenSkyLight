@@ -21,7 +21,7 @@ function AddItemRow({ listId }: { listId: string }) {
         type="button"
         onClick={add}
         disabled={!text.trim()}
-        className="pressable flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ember text-white disabled:opacity-30"
+        className="pressable flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent text-white disabled:opacity-30"
         aria-label="Add item"
       >
         <PlusIcon size={22} />

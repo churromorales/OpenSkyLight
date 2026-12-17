@@ -31,7 +31,7 @@ function ColorChoices({ label, value, onChange }: { label: string; value: string
             aria-label={color.label}
             aria-pressed={value === color.value}
             onClick={() => onChange(color.value)}
-            className={`pressable flex h-12 w-12 items-center justify-center rounded-full border-2 ${value === color.value ? 'border-ink ring-2 ring-ember ring-offset-2 ring-offset-card' : 'border-line'}`}
+            className={`pressable flex h-12 w-12 items-center justify-center rounded-full border-2 ${value === color.value ? 'border-ink ring-2 ring-accent ring-offset-2 ring-offset-card' : 'border-line'}`}
             style={{ backgroundColor: color.value }}
           >
             {value === color.value && <span className="rounded-full bg-white/90 px-1 text-sm font-black text-stone-800">✓</span>}
@@ -104,7 +104,7 @@ export function AvatarPicker({
               aria-label={title}
               aria-pressed={selected}
               onClick={() => change(key, choice)}
-              className={`pressable flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl border-2 p-2 text-sm font-bold ${selected ? 'border-ember bg-ember-soft text-ink' : 'border-transparent bg-paper-deep/60 text-ink-soft'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember`}
+              className={`pressable flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl border-2 p-2 text-sm font-bold ${selected ? 'border-accent bg-accent-soft text-ink' : 'border-transparent bg-paper-deep/60 text-ink-soft'} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
             >
               <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full" style={{ backgroundColor: color }}>
                 <AvatarFace person={{ name, color, avatar: option }} />

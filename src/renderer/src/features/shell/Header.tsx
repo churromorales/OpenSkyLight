@@ -149,7 +149,7 @@ export function Fab() {
       type="button"
       aria-label="Add event"
       onClick={() => openCreate()}
-      className="pressable fixed right-7 bottom-20 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-ember text-white shadow-float hover:bg-ember-deep"
+      className="pressable fixed right-7 bottom-20 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-accent text-white shadow-float hover:bg-accent/90"
     >
       <PlusIcon size={32} />
     </button>

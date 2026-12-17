@@ -5,39 +5,65 @@
   --font-sans: 'Nunito Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
 
-  /* warm paper-planner palette */
-  --color-paper: #f5efe3;
-  --color-paper-deep: #ece4d2;
-  --color-card: #fffdf8;
-  --color-ink: #34302a;
-  --color-ink-soft: #756d5f;
-  --color-ink-faint: #a89f8d;
-  --color-line: #e3dac6;
-  --color-ember: #d95b3a;
-  --color-ember-deep: #bf4526;
-  --color-ember-soft: #f8ddd2;
-  --color-sun: #ffd9a0;
-  --color-sun-soft: #fdf0da;
+  /* cool paper, quiet ink, and soft family-calendar colors */
+  --color-paper: #f4f6f5;
+  --color-paper-deep: #e9eef0;
+  --color-card: #ffffff;
+  --color-ink: #454b50;
+  --color-ink-soft: #67727a;
+  --color-ink-faint: #929da2;
+  --color-line: #e1e7e9;
+  --color-ember: #dfa09c;
+  --color-ember-deep: #a96567;
+  --color-ember-soft: #f5e1e1;
+  --color-sun: #e6d6a7;
+  --color-sun-deep: #796a43;
+  --color-sun-soft: #f6efd9;
+  --color-accent: #3885a6;
+  --color-accent-deep: #2d6b87;
+  --color-accent-soft: #dcebf0;
+  --color-success: #769f87;
+  --color-success-soft: #ddeee3;
+  --color-family-mint: #c0dfdc;
+  --color-family-sage: #ddeee3;
+  --color-family-sky: #c7dce7;
+  --color-family-lavender: #e2d3de;
+  --color-family-rose: #f3dfe2;
+  --color-family-peach: #edc4c3;
+  --color-family-coral: #edb9b5;
 
   --radius-card: 1.25rem;
-  --shadow-card: 0 1px 3px rgba(72, 60, 38, 0.07), 0 10px 28px -10px rgba(72, 60, 38, 0.16);
-  --shadow-float: 0 4px 12px rgba(72, 60, 38, 0.14), 0 24px 56px -16px rgba(72, 60, 38, 0.28);
+  --shadow-card: 0 1px 3px rgba(60, 74, 82, 0.07), 0 10px 28px -10px rgba(60, 74, 82, 0.16);
+  --shadow-float: 0 4px 12px rgba(60, 74, 82, 0.14), 0 24px 56px -16px rgba(60, 74, 82, 0.28);
 }
 
-/* warm dark palette — kiosk: sunset to sunrise; companion: prefers-color-scheme */
+/* Slate dark mode, with the same soft family colors. */
 .dark {
-  --color-paper: #17130e;
-  --color-paper-deep: #241e16;
-  --color-card: #262019;
-  --color-ink: #ece4d4;
-  --color-ink-soft: #b5a892;
-  --color-ink-faint: #7e7260;
-  --color-line: #3b332a;
-  --color-ember: #d95b3a;
-  --color-ember-deep: #f08a68;
-  --color-ember-soft: #4a2c20;
-  --color-sun: #6b5326;
-  --color-sun-soft: #332a1a;
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3), 0 10px 28px -10px rgba(0, 0, 0, 0.5);
-  --shadow-float: 0 4px 12px rgba(0, 0, 0, 0.45), 0 24px 56px -16px rgba(0, 0, 0, 0.65);
+  --color-paper: #202629;
+  --color-paper-deep: #2b3438;
+  --color-card: #2a3034;
+  --color-ink: #edf0ef;
+  --color-ink-soft: #bbc4c7;
+  --color-ink-faint: #899499;
+  --color-line: #414c51;
+  --color-ember: #e7a8a5;
+  --color-ember-deep: #f1c4c1;
+  --color-ember-soft: #493537;
+  --color-sun: #cbbb8e;
+  --color-sun-deep: #e6d6a7;
+  --color-sun-soft: #454236;
+  --color-accent: #34738b;
+  --color-accent-deep: #9cc8d8;
+  --color-accent-soft: #2b424b;
+  --color-success: #9bc8aa;
+  --color-success-soft: #30453a;
+  --color-family-mint: #497975;
+  --color-family-sage: #526a58;
+  --color-family-sky: #4b6675;
+  --color-family-lavender: #665b68;
+  --color-family-rose: #704f55;
+  --color-family-peach: #795b5a;
+  --color-family-coral: #805c5a;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.24), 0 10px 28px -10px rgba(0, 0, 0, 0.38);
+  --shadow-float: 0 4px 12px rgba(0, 0, 0, 0.38), 0 24px 56px -16px rgba(0, 0, 0, 0.58);
 }

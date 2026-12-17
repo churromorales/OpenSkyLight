@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import type { ListDto } from '@shared/types'
+import { PERSON_COLORS } from '@shared/types'
 import { useListMutations, useLists } from '../api/hooks'
 import { Card, CheckCircle, EmptyNote, GhostButton, PrimaryButton, TextInput } from '../components/ui'
-
-const LIST_COLORS = ['#46A758', '#0091FF', '#FFB224', '#6E56CF', '#E5484D', '#D95B3A']
 
 export function ListsPage() {
   const { data: lists = [], isPending } = useLists()
@@ -14,7 +13,7 @@ export function ListsPage() {
   const createList = (): void => {
     const name = newName.trim()
     if (!name) return
-    mutations.create.mutate({ name, color: LIST_COLORS[lists.length % LIST_COLORS.length], kind: 'custom' })
+    mutations.create.mutate({ name, color: PERSON_COLORS[lists.length % PERSON_COLORS.length], kind: 'custom' })
     setNewName('')
     setAdding(false)
   }

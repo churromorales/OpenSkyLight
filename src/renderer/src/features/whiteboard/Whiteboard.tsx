@@ -23,7 +23,7 @@ const SIZES = [
   { label: 'Medium', value: 10 },
   { label: 'Large', value: 18 }
 ]
-const CONTROL = 'pressable min-h-12 min-w-12 rounded-xl px-3 text-base font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ember disabled:opacity-40'
+const CONTROL = 'pressable min-h-12 min-w-12 rounded-xl px-3 text-base font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-40'
 
 export function Whiteboard({ readOnly = false }: { readOnly?: boolean }) {
   const { history, loaded, loading, saving, error, load, undo, redo, retry } = useWhiteboard()
@@ -167,7 +167,7 @@ export function Whiteboard({ readOnly = false }: { readOnly?: boolean }) {
               aria-pressed={color === option.value && tool === 'pen'}
               disabled={disabled}
               onClick={() => { setColor(option.value); setTool('pen') }}
-              className={`${CONTROL} flex items-center justify-center px-0 ${color === option.value && tool === 'pen' ? 'bg-paper-deep ring-2 ring-ember' : ''}`}
+              className={`${CONTROL} flex items-center justify-center px-0 ${color === option.value && tool === 'pen' ? 'bg-paper-deep ring-2 ring-accent' : ''}`}
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-full text-xl text-white" style={{ backgroundColor: option.value }}>
                 {color === option.value && tool === 'pen' ? '✓' : ''}
@@ -197,7 +197,7 @@ export function Whiteboard({ readOnly = false }: { readOnly?: boolean }) {
               aria-pressed={tool === option}
               disabled={disabled}
               onClick={() => setTool(option)}
-              className={`${CONTROL} ${tool === option ? 'bg-ember text-white' : 'bg-paper-deep text-ink-soft'}`}
+              className={`${CONTROL} ${tool === option ? 'bg-accent text-white' : 'bg-paper-deep text-ink-soft'}`}
             >
               {option === 'pen' ? 'Pen' : 'Eraser'}
             </button>

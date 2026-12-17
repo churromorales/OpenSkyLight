@@ -195,7 +195,7 @@ export function ChoresProgressTile({ compact }: TileProps) {
                   </span>
                 </span>
                 <span className="shrink-0 text-xs font-extrabold text-ink-soft">
-                  {done === mine.length ? <CheckIcon size={16} className="text-[#46A758]" /> : `${done}/${mine.length}`}
+                  {done === mine.length ? <CheckIcon size={16} className="text-success" /> : `${done}/${mine.length}`}
                 </span>
               </div>
             )
@@ -227,7 +227,7 @@ export function StarBalancesTile({ compact }: TileProps) {
                 <AvatarFace person={p} />
               </span>
               {!compact && <span className="min-w-0 flex-1 truncate text-sm font-bold">{p.name}</span>}
-              <span className={`font-extrabold text-ember-deep ${compact ? 'ml-auto text-sm' : 'text-base'}`}>
+              <span className={`font-extrabold text-sun-deep ${compact ? 'ml-auto text-sm' : 'text-base'}`}>
                 ★ {balances.find((b) => b.personId === p.id)?.balance ?? 0}
               </span>
             </div>
@@ -418,7 +418,7 @@ export function TimerTile({ compact }: TileProps) {
                   </span>
                   {!ringing && !compact && (
                     <span className="mt-1 block h-1 overflow-hidden rounded-full bg-paper-deep">
-                      <span className="block h-full rounded-full bg-ember transition-all" style={{ width: `${pct}%` }} />
+                      <span className="block h-full rounded-full bg-accent transition-all" style={{ width: `${pct}%` }} />
                     </span>
                   )}
                 </span>
@@ -584,7 +584,7 @@ export function CameraTile({ tile }: TileProps) {
       <video ref={videoRef} muted autoPlay playsInline className="h-full w-full object-cover" />
       <span className="absolute top-2 left-2 rounded-full bg-black/55 px-2.5 py-1 text-xs font-extrabold text-white/90">
         {camera.name}
-        {status === 'live' && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-[#e5484d] align-middle" />}
+        {status === 'live' && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-ember align-middle" />}
       </span>
       {status !== 'live' && (
         <span className="absolute inset-0 flex items-center justify-center text-sm font-bold text-white/70">

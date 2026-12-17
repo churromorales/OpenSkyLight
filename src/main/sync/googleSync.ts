@@ -49,7 +49,7 @@ export function createGoogleSync(deps: { db: AppDb; auth: GoogleAuth; deviceTz: 
     return (res.data.items ?? []).map((item) => ({
       id: item.id!,
       name: item.summaryOverride ?? item.summary ?? item.id!,
-      color: item.backgroundColor ?? '#0091FF',
+      color: item.backgroundColor ?? '#C7DCE7',
       primary: item.primary ?? false,
       readOnly: !(item.accessRole === 'owner' || item.accessRole === 'writer'),
       selected: selectedIds.has(item.id!)

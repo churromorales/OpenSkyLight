@@ -29,7 +29,7 @@ export function AgendaView() {
                 type="button"
                 onClick={() => openCreate(key)}
                 className={`pressable flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-2xl ${
-                  today ? 'bg-ember text-white shadow-card' : 'bg-paper-deep/60 text-ink'
+                  today ? 'bg-accent text-white shadow-card' : 'bg-paper-deep/60 text-ink'
                 }`}
               >
                 <span className={`text-xs font-extrabold uppercase ${today ? 'text-white/80' : 'text-ink-faint'}`}>

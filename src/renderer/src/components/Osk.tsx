@@ -85,7 +85,7 @@ export function OskInput({
         onChange(e.target.value)
         if (target?.id === id) bump()
       }}
-      className={`min-h-14 w-full rounded-2xl border-2 border-line bg-card px-4 text-xl font-semibold text-ink placeholder:text-ink-faint focus:border-ember focus:outline-none ${className}`}
+      className={`min-h-14 w-full rounded-2xl border-2 border-line bg-card px-4 text-xl font-semibold text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none ${className}`}
     />
   )
 }

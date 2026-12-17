@@ -11,7 +11,7 @@ import { RewardsDialog } from './RewardsDialog'
 
 function StarBadge({ count }: { count: number }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-sun-soft px-2.5 py-1 text-sm font-extrabold text-ember-deep">
+    <span className="inline-flex items-center gap-1 rounded-full bg-sun-soft px-2.5 py-1 text-sm font-extrabold text-sun-deep">
       <span aria-hidden>★</span>
       {count}
     </span>

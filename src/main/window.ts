@@ -14,7 +14,7 @@ export function createMainWindow(): BrowserWindow {
     fullscreen: !windowed,
     kiosk: !windowed,
     autoHideMenuBar: true,
-    backgroundColor: '#F7F3EC',
+    backgroundColor: '#f4f6f5',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,

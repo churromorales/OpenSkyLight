@@ -331,18 +331,18 @@ export const DEFAULT_SETTINGS: AppSettings = {
   companion: { enabled: false, port: 8420 }
 }
 
-/** Touch-friendly person color palette (Skylight-style) */
+/** Muted family colors sampled from the supplied calendar reference. */
 export const PERSON_COLORS = [
-  '#E5484D', // red
-  '#F76B15', // orange
-  '#FFB224', // amber
-  '#46A758', // green
-  '#12A594', // teal
-  '#0091FF', // blue
-  '#6E56CF', // violet
-  '#D6409F', // pink
-  '#8E4EC6', // purple
-  '#00749E' // deep cyan
+  '#EDB9B5', // coral
+  '#C0DFDC', // sea glass
+  '#E2D3DE', // lavender
+  '#DDEEE3', // sage
+  '#C7DCE7', // sky
+  '#F3DFE2', // rose
+  '#EAD7A7', // butter
+  '#EDC4C3', // blush
+  '#D7CADA', // mauve
+  '#D4E5DD' // pale mint
 ] as const
 
 export const CALENDAR_COLORS = PERSON_COLORS

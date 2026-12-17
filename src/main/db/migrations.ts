@@ -1,11 +1,14 @@
 import type DatabaseType from 'better-sqlite3'
+import { PERSON_COLORS } from '@shared/types'
 
 /**
  * Hand-rolled migrations driven by PRAGMA user_version so the SQL ships inside the
  * bundled main process (no migration folder to package). Append new entries only —
  * never edit an existing one once released.
  */
-const MIGRATIONS: string[] = [
+type Migration = string | ((sqlite: DatabaseType.Database) => void)
+
+const MIGRATIONS: Migration[] = [
   // 001 — initial schema
   `
   CREATE TABLE people (
@@ -218,14 +221,48 @@ const MIGRATIONS: string[] = [
   ALTER TABLE chore_completions_multi RENAME TO chore_completions;
   CREATE INDEX idx_completions_chore_date ON chore_completions(chore_id, due_date);
   `,
-  `ALTER TABLE people ADD COLUMN avatar TEXT;`
+  `ALTER TABLE people ADD COLUMN avatar TEXT;`,
+  // 004 — move saved family/default colors to the muted calendar palette.
+  (sqlite) => {
+    const previous = [
+      '#E5484D', '#F76B15', '#FFB224', '#46A758', '#12A594',
+      '#0091FF', '#6E56CF', '#D6409F', '#8E4EC6', '#00749E'
+    ]
+    const palette = PERSON_COLORS.map((color) => ({
+      color,
+      rgb: [1, 3, 5].map((offset) => Number.parseInt(color.slice(offset, offset + 2), 16))
+    }))
+    const nearest = (color: string): string => {
+      const normalized = color.toUpperCase()
+      if (!/^#[0-9A-F]{6}$/.test(normalized)) return PERSON_COLORS[0]
+      const rgb = [1, 3, 5].map((offset) => Number.parseInt(normalized.slice(offset, offset + 2), 16))
+      return palette.reduce((best, option) => {
+        const distance = rgb.reduce((sum, channel, index) => sum + (channel - option.rgb[index]) ** 2, 0)
+        return distance < best.distance ? { color: option.color, distance } : best
+      }, { color: palette[0].color, distance: Infinity }).color
+    }
+    const updatePerson = sqlite.prepare('UPDATE people SET color = ? WHERE id = ?')
+    const people = sqlite.prepare('SELECT id, color FROM people ORDER BY sort_order, created_at, id').all() as { id: string; color: string }[]
+    for (const person of people) updatePerson.run(nearest(person.color), person.id)
+
+    for (const [index, oldColor] of previous.entries()) {
+      const newColor = PERSON_COLORS[index]
+      for (const table of ['calendars', 'lists']) {
+        // Table identifiers are selected from this fixed internal allowlist.
+        sqlite.prepare(`UPDATE ${table} SET color = ? WHERE color = ?${table === 'calendars' ? " AND provider = 'local'" : ''}`)
+          .run(newColor, oldColor)
+      }
+    }
+  }
 ]
 
 export function runMigrations(sqlite: DatabaseType.Database): void {
   const current = sqlite.pragma('user_version', { simple: true }) as number
   for (let v = current; v < MIGRATIONS.length; v++) {
     sqlite.transaction(() => {
-      sqlite.exec(MIGRATIONS[v])
+      const migration = MIGRATIONS[v]
+      if (typeof migration === 'string') sqlite.exec(migration)
+      else migration(sqlite)
       sqlite.pragma(`user_version = ${v + 1}`)
     })()
   }

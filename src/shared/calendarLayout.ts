@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon'
 import type { OccurrenceDto } from './types'
+import { PERSON_COLORS } from './types'
 
 export const CALENDAR_HOUR_HEIGHT = 96
 export const MIN_EVENT_HEIGHT = 64
@@ -25,7 +26,8 @@ export function localMinuteInstant(date: string, minute: number, zone: string): 
 
 export function pastelColor(color: string): string {
   const valid = /^#[0-9a-f]{6}$/i.test(color) ? color : '#6387a7'
-  const channels = [1, 3, 5].map((offset) => Math.round(parseInt(valid.slice(offset, offset + 2), 16) * 0.26 + 255 * 0.74))
+  if ((PERSON_COLORS as readonly string[]).includes(valid.toUpperCase())) return valid.toUpperCase()
+  const channels = [1, 3, 5].map((offset) => Math.round(parseInt(valid.slice(offset, offset + 2), 16) * 0.26 + 246 * 0.74))
   return `#${channels.map((channel) => channel.toString(16).padStart(2, '0')).join('')}`
 }
 

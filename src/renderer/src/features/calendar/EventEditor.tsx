@@ -315,7 +315,7 @@ function EditorSheet({ editor, onClose }: { editor: Exclude<EditorState, { mode:
                       patch({ recurrence: { ...state.recurrence!, byWeekdays: next.length > 0 ? next : [i] } })
                     }}
                     className={`pressable flex h-12 w-12 items-center justify-center rounded-full text-base font-extrabold ${
-                      on ? 'bg-ember text-white' : 'bg-paper-deep text-ink-soft'
+                      on ? 'bg-accent text-white' : 'bg-paper-deep text-ink-soft'
                     }`}
                   >
                     {label}

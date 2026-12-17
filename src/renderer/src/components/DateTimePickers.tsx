@@ -66,7 +66,7 @@ export function MiniMonth({
               onClick={() => onSelect(iso)}
               className={`pressable mx-auto flex h-11 w-11 items-center justify-center rounded-full text-base font-bold ${
                 isSelected
-                  ? 'bg-ember text-white'
+                  ? 'bg-accent text-white'
                   : iso === today
                     ? 'bg-sun-soft text-ember-deep'
                     : isCursorMonth
@@ -102,7 +102,7 @@ export function DateField({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="pressable min-h-14 w-full rounded-2xl border-2 border-line bg-card px-4 text-left text-xl font-semibold hover:border-ember-soft"
+        className="pressable min-h-14 w-full rounded-2xl border-2 border-line bg-card px-4 text-left text-xl font-semibold hover:border-accent/50"
       >
         {d.toFormat('ccc, LLL d, yyyy')}
       </button>
@@ -149,7 +149,7 @@ export function TimeField({
       <select
         value={minutes}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="min-h-14 w-full appearance-none rounded-2xl border-2 border-line bg-card px-4 text-xl font-semibold focus:border-ember focus:outline-none"
+        className="min-h-14 w-full appearance-none rounded-2xl border-2 border-line bg-card px-4 text-xl font-semibold focus:border-accent focus:outline-none"
       >
         {options.map((m) => (
           <option key={m} value={m}>

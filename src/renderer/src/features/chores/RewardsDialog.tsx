@@ -55,7 +55,7 @@ export function RewardsDialog({ open, onClose }: { open: boolean; onClose: () =>
             })}
           </div>
           <div className="text-center font-display text-2xl">
-            {selected?.name} has <span className="text-ember-deep">★ {balance}</span>
+            {selected?.name} has <span className="text-sun-deep">★ {balance}</span>
           </div>
           <div className="flex flex-col gap-2">
             {rewards.map((r) => {
@@ -63,7 +63,7 @@ export function RewardsDialog({ open, onClose }: { open: boolean; onClose: () =>
               return (
                 <div key={r.id} className="flex items-center gap-3 rounded-2xl bg-paper-deep/50 p-3">
                   <span className="min-w-0 flex-1 truncate text-lg font-bold">{r.title}</span>
-                  <span className="text-base font-extrabold text-ember-deep">★ {r.costStars}</span>
+                  <span className="text-base font-extrabold text-sun-deep">★ {r.costStars}</span>
                   <button
                     type="button"
                     disabled={!affordable || !selected}
@@ -73,7 +73,7 @@ export function RewardsDialog({ open, onClose }: { open: boolean; onClose: () =>
                         { onSuccess: () => pushToast(`${r.title} requested — ask a parent to approve it!`) }
                       )
                     }
-                    className="pressable rounded-full bg-ember px-4 py-2 text-sm font-bold text-white disabled:opacity-30"
+                    className="pressable rounded-full bg-accent px-4 py-2 text-sm font-bold text-white disabled:opacity-30"
                   >
                     Redeem
                   </button>

@@ -16,7 +16,7 @@ export function BigButton({
   className?: string
 }) {
   const styles = {
-    primary: 'bg-ember text-white shadow-card hover:bg-ember-deep',
+    primary: 'bg-accent text-white shadow-card hover:bg-accent/90',
     ghost: 'bg-paper-deep text-ink hover:bg-line',
     danger: 'bg-transparent text-ember-deep border-2 border-ember-soft hover:bg-ember-soft'
   }[variant]
@@ -72,7 +72,7 @@ export function SegmentedControl<T extends string>({
           type="button"
           onClick={() => onChange(opt.value)}
           className={`pressable min-h-11 rounded-xl px-2 text-base font-bold transition-colors min-[1500px]:px-3 ${
-            value === opt.value ? 'bg-card text-ink shadow-card' : 'text-ink-soft'
+            value === opt.value ? 'bg-card text-accent shadow-card' : 'text-ink-soft'
           }`}
         >
           {opt.label}
@@ -90,7 +90,7 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`pressable relative h-9 w-16 rounded-full transition-colors ${checked ? 'bg-ember' : 'bg-line'}`}
+      className={`pressable relative h-9 w-16 rounded-full transition-colors ${checked ? 'bg-accent' : 'bg-line'}`}
     >
       <span
         className={`absolute top-1 h-7 w-7 rounded-full bg-card shadow-card transition-all ${checked ? 'left-8' : 'left-1'}`}

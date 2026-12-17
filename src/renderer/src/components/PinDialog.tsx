@@ -66,7 +66,7 @@ export function PinDialog({
               }}
               disabled={key === 'OK' && pin.length < MIN_LEN}
               className={`pressable flex h-16 w-16 items-center justify-center rounded-full text-2xl font-bold disabled:opacity-30 ${
-                key === 'OK' ? 'bg-ember text-lg text-white' : 'bg-paper-deep text-ink'
+                key === 'OK' ? 'bg-accent text-lg text-white' : 'bg-paper-deep text-ink'
               }`}
             >
               {key}
