@@ -39,6 +39,10 @@ import { createGooglePhotosService } from './services/googlePhotosService'
 // Test harnesses point this at a temp dir so smoke runs never touch real data
 if (process.env.OSL_USER_DATA) {
   app.setPath('userData', process.env.OSL_USER_DATA)
+} else if (process.platform === 'darwin') {
+  // Keep the development and packaged Mac app on one profile. The app bundle
+  // is replaced on upgrade; this folder under Application Support is not.
+  app.setPath('userData', join(app.getPath('appData'), 'OpenSkyLight'))
 }
 
 const gotLock = app.requestSingleInstanceLock()

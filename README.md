@@ -290,6 +290,31 @@ Tested on Linux Mint 22 (Ubuntu 24.04 base) on an X11 session.
 7. The installed app runs fullscreen kiosk by default; launch with
    `openskylight --windowed` if you ever need a window
 
+## Kiosk setup (macOS)
+
+Build an Apple Silicon disk image on a Mac with:
+
+```bash
+npm install
+npm run dist:mac
+```
+
+Open `dist/OpenSkyLight-<version>-arm64.dmg`, drag **OpenSkyLight** to
+**Applications**, then launch it. The packaged app starts fullscreen kiosk.
+To open it in a window, run
+`/Applications/OpenSkyLight.app/Contents/MacOS/OpenSkyLight --windowed`.
+
+This local build is unsigned. On first launch, Control-click OpenSkyLight in
+Applications and choose **Open**, then confirm the macOS prompt. Public
+distribution without that prompt requires Apple Developer ID signing and
+notarization.
+
+The app database and settings are stored separately from the `.app` bundle in
+`~/Library/Application Support/OpenSkyLight/`. Rebuilding the app or replacing
+it in Applications does not remove this folder. Quit OpenSkyLight before
+installing an update. For an extra backup, copy that folder somewhere safe
+while the app is closed.
+
 ## Development
 
 ```bash
@@ -301,11 +326,14 @@ npm test           # unit tests (run inside Electron's Node for the native modul
 npm run typecheck
 node scripts/e2e-smoke.mjs   # launches the built app and creates an event end-to-end
 npm run dist       # NSIS installer + portable exe (Windows), .deb (Linux)
+npm run dist:mac   # DMG and ZIP (macOS, built for the current Mac architecture)
 ```
 
 Production builds run fullscreen kiosk by default; pass `--windowed` to opt out.
-Data lives in SQLite at `%APPDATA%/openskylight/openskylight.db` on Windows and
-`~/.config/openskylight/openskylight.db` on Linux.
+Data lives in SQLite at `%APPDATA%/openskylight/openskylight.db` on Windows,
+`~/.config/openskylight/openskylight.db` on Linux, and
+`~/Library/Application Support/OpenSkyLight/openskylight.db` on macOS. Updates
+replace only the app bundle; the database remains in the user data folder.
 
 ## Architecture
 

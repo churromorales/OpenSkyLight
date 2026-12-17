@@ -38,6 +38,15 @@ deb:
     - libatspi2.0-0
     - libuuid1
     - libsecret-1-0
+mac:
+  icon: OpenSkyLight.icns
+  category: public.app-category.productivity
+  # Local development builds work without a signing identity. macOS will ask
+  # the user to approve the app on its first launch.
+  identity: null
+  target:
+    - dmg
+    - zip
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
