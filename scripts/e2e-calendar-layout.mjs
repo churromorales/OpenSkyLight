@@ -11,7 +11,7 @@ async function invoke(page, channel, payload) {
 }
 
 try {
-  running = await launchApp({ userData })
+  running = await launchApp({ userData, packaged: process.argv.includes('--packaged') })
   const { page } = running
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
@@ -94,6 +94,27 @@ try {
   )
   await touchSession.send('Emulation.setTouchEmulationEnabled', { enabled: false })
   await touchSession.detach()
+  // macOS touchscreen drivers often emit mouse events instead of touch events.
+  await calendarScroller.evaluate((element) => { element.scrollTop = 500 })
+  await page.mouse.move(touchX, touchY)
+  await page.mouse.down()
+  await page.mouse.move(touchX, touchY - 180, { steps: 12 })
+  await page.mouse.up()
+  assert.ok(await calendarScroller.evaluate((element) => element.scrollTop >= 670), 'mouse-emulated touch drags scroll the hours')
+  await page.mouse.move(touchX, touchY)
+  await page.mouse.down()
+  await page.mouse.move(touchX, touchY + 140, { steps: 12 })
+  await page.mouse.up()
+  assert.ok(await calendarScroller.evaluate((element) => element.scrollTop <= 550), 'mouse-emulated downward drags scroll back')
+  for (const [delta, expected] of [[-180, firstWeekdayAfterSwipe], [180, firstWeekdayBeforeSwipe]]) {
+    await page.mouse.move(touchX, touchY)
+    await page.mouse.down()
+    await page.mouse.move(touchX + delta, touchY, { steps: 12 })
+    await page.mouse.up()
+    await page.waitForFunction(
+      (date) => document.querySelector('[data-calendar-day]')?.getAttribute('data-calendar-day') === date, expected
+    )
+  }
   await page.waitForTimeout(450) // allow the drag click-suppression window to expire
   const coffeeCard = page.locator(`[data-calendar-event="${coffee.id}"]`)
   const pianoCard = page.locator(`[data-calendar-event="${piano.id}"]`)

@@ -4,10 +4,12 @@ import { useQuery } from '@tanstack/react-query'
 import { DateTime } from 'luxon'
 import { ipcInvoke } from '../../api/client'
 import type { NewsItemDto } from '@shared/rss'
+import { usePressDragScroll } from '../../lib/usePressDragScroll'
 
 export function PremierLeagueDialog({ onClose, topic = 'league' }: { onClose: () => void; topic?: 'league' | 'newsround' }) {
   const kidsNews = topic === 'newsround'
   const dialogRef = useRef<HTMLDivElement>(null)
+  const dragScroll = usePressDragScroll()
   const [article, setArticle] = useState<NewsItemDto | null>(null)
   const articleQuery = useQuery({
     queryKey: ['newsArticle', article?.link],
@@ -54,7 +56,7 @@ export function PremierLeagueDialog({ onClose, topic = 'league' }: { onClose: ()
   }, [onClose])
   return createPortal(
     <div className="league-dialog-backdrop" data-league-backdrop onClick={(event) => { if (event.target === event.currentTarget) onClose() }}>
-      <div className="league-dialog" ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="league-dialog-title">
+      <div className="league-dialog" ref={dialogRef} {...dragScroll} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="league-dialog-title">
         <header><div><span className="home-brief-label">{kidsNews ? 'BBC Newsround' : 'Football'}</span><h2 id="league-dialog-title">{kidsNews ? 'Kid-safe news' : 'Premier League'}</h2></div><button type="button" onClick={onClose} aria-label={kidsNews ? 'Close kid-safe news' : 'Close Premier League'}>✕</button></header>
         {article ? <section className="news-article">
           <button type="button" className="news-article-back" onClick={() => { setArticle(null); dialogRef.current?.scrollTo({ top: 0 }) }}>‹ Back to headlines</button>

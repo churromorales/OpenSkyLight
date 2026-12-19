@@ -1,5 +1,6 @@
 import { BrowserWindow, shell } from 'electron'
 import { join } from 'path'
+import { kioskZoomFactor } from '@shared/kioskDisplay'
 
 export function createMainWindow(): BrowserWindow {
   const isDev = !!process.env['ELECTRON_RENDERER_URL']
@@ -23,7 +24,15 @@ export function createMainWindow(): BrowserWindow {
     }
   })
 
-  win.once('ready-to-show', () => win.show())
+  const applyDisplayScale = (): void => {
+    const { width, height } = win.getContentBounds()
+    const zoom = win.isKiosk() || win.isFullScreen() ? kioskZoomFactor(width, height) : 1
+    if (Math.abs(win.webContents.getZoomFactor() - zoom) > .001) win.webContents.setZoomFactor(zoom)
+  }
+  win.once('ready-to-show', () => { applyDisplayScale(); win.show() })
+  win.on('resize', applyDisplayScale)
+  win.on('enter-full-screen', applyDisplayScale)
+  win.on('leave-full-screen', applyDisplayScale)
   // Pinch-zoom on a touchscreen must not scale the kiosk UI
   win.webContents.setVisualZoomLevelLimits(1, 1)
   // Any external link goes to the system browser, never inside the kiosk

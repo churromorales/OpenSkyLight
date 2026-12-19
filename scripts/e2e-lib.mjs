@@ -20,6 +20,9 @@ export function cleanupUserData(dir) {
 }
 
 export function packagedExecutable() {
+  if (process.platform === 'darwin') {
+    return resolve(`dist/mac${process.arch === 'arm64' ? '-arm64' : ''}/OpenSkyLight.app/Contents/MacOS/OpenSkyLight`)
+  }
   return resolve(
     process.platform === 'linux' ? 'dist/linux-unpacked/openskylight' : 'dist/win-unpacked/OpenSkyLight.exe'
   )

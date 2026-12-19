@@ -66,6 +66,12 @@ try {
       await page.waitForFunction(() => document.querySelector('.league-dialog').scrollTop > 40)
       await session.send('Emulation.setTouchEmulationEnabled', { enabled: false })
       await session.detach()
+      await reader.evaluate((element) => { element.scrollTop = 0 })
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.mouse.move(x, y - 180, { steps: 12 })
+      await page.mouse.up()
+      assert.ok(await reader.evaluate((element) => element.scrollTop >= 170), 'mouse-emulated touchscreen drags scroll the article')
     }
     await page.screenshot({ path: 'shots/newsround-article.png' })
   }

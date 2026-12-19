@@ -16,6 +16,9 @@ interface TouchScrollGesture {
   startX: number
   startY: number
   moved: boolean
+  mouse: boolean
+  scrollTop: number
+  axis: 'x' | 'y' | null
 }
 
 export function TimeGrid({ range, singleDay = false }: { range: DateRange; singleDay?: boolean }) {
@@ -61,12 +64,15 @@ export function TimeGrid({ range, singleDay = false }: { range: DateRange; singl
   }, [signature, isLoading, byDay, focusedDate, days, hourHeight])
 
   const startTouchScroll = (event: ReactPointerEvent<HTMLDivElement>): void => {
-    if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return
+    if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return
     touchGesture.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      moved: false
+      moved: false,
+      mouse: event.pointerType === 'mouse',
+      scrollTop: event.currentTarget.scrollTop,
+      axis: null
     }
   }
 
@@ -76,7 +82,13 @@ export function TimeGrid({ range, singleDay = false }: { range: DateRange; singl
     const deltaX = event.clientX - gesture.startX
     const deltaY = event.clientY - gesture.startY
     if (!gesture.moved && Math.hypot(deltaX, deltaY) < 8) return
+    if (!gesture.axis) gesture.axis = Math.abs(deltaX) > Math.abs(deltaY) * 1.25 ? 'x' : 'y'
     gesture.moved = true
+    if (gesture.mouse) {
+      event.preventDefault()
+      if (!event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.setPointerCapture(event.pointerId)
+      if (gesture.axis === 'y') event.currentTarget.scrollTop = gesture.scrollTop - deltaY
+    }
   }
 
   const finishTouchScroll = (event: ReactPointerEvent<HTMLDivElement>): void => {
@@ -85,11 +97,12 @@ export function TimeGrid({ range, singleDay = false }: { range: DateRange; singl
     const deltaX = event.clientX - gesture.startX
     const deltaY = event.clientY - gesture.startY
     const moved = gesture.moved || Math.hypot(deltaX, deltaY) >= 8
-    if (event.type === 'pointerup' && Math.abs(deltaX) >= 80 && Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
+    if (event.type === 'pointerup' && gesture.axis !== 'y' && Math.abs(deltaX) >= 80 && Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
       step(deltaX < 0 ? 1 : -1)
     }
     if (moved) suppressClickUntil.current = performance.now() + 400
     touchGesture.current = null
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
   }
 
   return (
