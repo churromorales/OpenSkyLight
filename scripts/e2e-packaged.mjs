@@ -20,7 +20,7 @@ const app = await electron.launch({
 
 try {
   const page = await app.firstWindow()
-  await page.waitForSelector('[data-tile-type="todayEvents"]', { timeout: 20000 }) // home is the boot view
+  await page.waitForSelector('[data-tile-type="weekAgenda"]', { timeout: 20000 }) // home is the boot view
   await page.getByRole('button', { name: 'Week', exact: true }).click()
   // prove the database works in the packaged build
   await page.getByLabel('Add event').click()

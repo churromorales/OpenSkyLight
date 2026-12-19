@@ -20,7 +20,7 @@ const app = await electron.launch({
 
 try {
   const page = await app.firstWindow()
-  await page.waitForSelector('[data-tile-type="todayEvents"]', { timeout: 15000 })
+  await page.waitForSelector('[data-tile-type="weekAgenda"]', { timeout: 15000 })
 
   // enable the companion server and pair (no PIN on fresh data — gates open)
   const { token, status } = await page.evaluate(async (port) => {

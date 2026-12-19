@@ -17,20 +17,23 @@ const realPlatform = process.platform
 function setPlatform(p: string): void {
   Object.defineProperty(process, 'platform', { value: p, configurable: true })
 }
+let sleepSettings = { enabled: false, start: '22:00', end: '07:00' }
 const settings = {
-  getAll: () => ({ screensaver: { folder: '/photos', idleMinutes: 1 }, sleep: { enabled: false } })
+  getAll: () => ({ screensaver: { folder: '/photos', idleMinutes: 1 }, sleep: sleepSettings })
 } as never
 
 function makeKiosk() {
   const broadcast = vi.fn()
   const kiosk = createKiosk({ settings, broadcast })
   const states = () => broadcast.mock.calls.filter((c) => c[0] === 'push:kioskIdle').map((c) => c[1].state)
-  return { kiosk, states }
+  const sleepStates = () => broadcast.mock.calls.filter((c) => c[0] === 'push:sleepState').map((c) => c[1].sleeping)
+  return { kiosk, states, sleepStates }
 }
 
 beforeEach(() => {
   vi.useFakeTimers()
   vi.clearAllMocks()
+  sleepSettings = { enabled: false, start: '22:00', end: '07:00' }
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -62,6 +65,31 @@ describe('kiosk idle detection', () => {
     vi.advanceTimersByTime(5_000)
     expect(states()).toEqual(['screensaver'])
     expect(electronMock.powerMonitor.getSystemIdleTime).toHaveBeenCalled()
+    kiosk.stop()
+  })
+})
+
+describe('manual kiosk sleep', () => {
+  it('stays asleep until the user wakes it and does not change the schedule', () => {
+    const { kiosk, sleepStates } = makeKiosk()
+    kiosk.start()
+    kiosk.sleepNow()
+    vi.advanceTimersByTime(10_000)
+    expect(sleepStates()).toEqual([true])
+
+    kiosk.wake()
+    expect(sleepStates()).toEqual([true, false])
+    expect(sleepSettings.enabled).toBe(false)
+    kiosk.stop()
+  })
+  it('keeps scheduled sleep active after waking from manual sleep during the sleep window', () => {
+    sleepSettings = { enabled: true, start: '00:00', end: '23:59' }
+    vi.setSystemTime(new Date('2026-12-18T12:00:00'))
+    const { kiosk, sleepStates } = makeKiosk()
+    kiosk.start()
+    kiosk.sleepNow()
+    kiosk.wake()
+    expect(sleepStates()).toEqual([true])
     kiosk.stop()
   })
 })

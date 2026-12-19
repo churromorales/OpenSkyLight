@@ -1,10 +1,13 @@
 import { useUi } from '../../stores/uiStore'
-import { CalendarIcon, CheckIcon, GearIcon, SunIcon } from '../../components/icons'
+import { CalendarIcon, CheckIcon, GearIcon, SunIcon, MoonIcon } from '../../components/icons'
+import { ipcInvoke } from '../../api/client'
+import { useToasts } from '../../stores/toastStore'
 
 export function Sidebar() {
   const view = useUi((state) => state.view)
   const setView = useUi((state) => state.setView)
   const setSettingsOpen = useUi((state) => state.setSettingsOpen)
+  const pushToast = useToasts((state) => state.push)
   const calendar = ['day', 'week', 'month', 'agenda'].includes(view)
   return (
     <aside className="app-sidebar">
@@ -25,6 +28,7 @@ export function Sidebar() {
           Lists
         </button>
       </nav>
+      <button type="button" aria-label="Sleep display" onClick={() => void ipcInvoke('kiosk:sleepNow', undefined).catch(() => pushToast('Could not put the display to sleep'))} className="sidebar-button mx-2 mb-2"><MoonIcon size={24} />Sleep</button>
       <button type="button" aria-label="Settings" onClick={() => setSettingsOpen(true)} className="sidebar-button mx-2 mb-4"><GearIcon size={24} />Settings</button>
     </aside>
   )

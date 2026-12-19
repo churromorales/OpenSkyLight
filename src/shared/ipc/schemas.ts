@@ -119,6 +119,7 @@ const homeTileSchema = z.object({
 })
 
 export const rssFeedSchema = z.object({ feedId: z.string().min(1).max(40) })
+export const newsArticleSchema = z.object({ url: z.string().url().max(2000) })
 
 export const birdnetUrlSchema = z.object({
   url: z

@@ -15,8 +15,6 @@ interface TouchScrollGesture {
   pointerId: number
   startX: number
   startY: number
-  scrollLeft: number
-  scrollTop: number
   moved: boolean
 }
 
@@ -28,6 +26,7 @@ export function TimeGrid({ range, singleDay = false }: { range: DateRange; singl
   const openEdit = useUi((state) => state.openEdit)
   const setFocusedDate = useUi((state) => state.setFocusedDate)
   const setView = useUi((state) => state.setView)
+  const step = useUi((state) => state.step)
   const [now, setNow] = useState(() => DateTime.now().setZone(ZONE))
   const [hourHeight, setHourHeight] = useState(() => window.innerWidth >= 1600 ? 120 : CALENDAR_HOUR_HEIGHT)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -67,11 +66,8 @@ export function TimeGrid({ range, singleDay = false }: { range: DateRange; singl
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      scrollLeft: event.currentTarget.scrollLeft,
-      scrollTop: event.currentTarget.scrollTop,
       moved: false
     }
-    event.currentTarget.setPointerCapture(event.pointerId)
   }
 
   const moveTouchScroll = (event: ReactPointerEvent<HTMLDivElement>): void => {
@@ -81,14 +77,18 @@ export function TimeGrid({ range, singleDay = false }: { range: DateRange; singl
     const deltaY = event.clientY - gesture.startY
     if (!gesture.moved && Math.hypot(deltaX, deltaY) < 8) return
     gesture.moved = true
-    event.currentTarget.scrollLeft = gesture.scrollLeft - deltaX
-    event.currentTarget.scrollTop = gesture.scrollTop - deltaY
   }
 
   const finishTouchScroll = (event: ReactPointerEvent<HTMLDivElement>): void => {
     const gesture = touchGesture.current
     if (!gesture || gesture.pointerId !== event.pointerId) return
-    if (gesture.moved) suppressClickUntil.current = performance.now() + 400
+    const deltaX = event.clientX - gesture.startX
+    const deltaY = event.clientY - gesture.startY
+    const moved = gesture.moved || Math.hypot(deltaX, deltaY) >= 8
+    if (event.type === 'pointerup' && Math.abs(deltaX) >= 80 && Math.abs(deltaX) > Math.abs(deltaY) * 1.25) {
+      step(deltaX < 0 ? 1 : -1)
+    }
+    if (moved) suppressClickUntil.current = performance.now() + 400
     touchGesture.current = null
   }
 

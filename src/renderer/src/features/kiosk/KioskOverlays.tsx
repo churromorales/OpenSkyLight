@@ -110,6 +110,7 @@ export function KioskOverlays() {
     const offSleep = window.osl.on('push:sleepState', (d) => {
       const isSleeping = Boolean((d as { sleeping?: boolean })?.sleeping)
       setSleeping(isSleeping)
+      if (isSleeping) setAwakeOverride(false)
       if (!isSleeping) {
         // window ended naturally — clear any tap-to-wake override
         setAwakeOverride(false)
@@ -126,6 +127,7 @@ export function KioskOverlays() {
     return (
       <SleepOverlay
         onWake={() => {
+            void ipcInvoke('kiosk:wake', undefined).catch(() => {})
           setAwakeOverride(true)
           if (overrideTimer.current) window.clearTimeout(overrideTimer.current)
           overrideTimer.current = window.setTimeout(() => setAwakeOverride(false), WAKE_OVERRIDE_MS)

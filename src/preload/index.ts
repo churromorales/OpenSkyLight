@@ -1,30 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-
-const ALLOWED_INVOKE_PREFIXES = [
-  'app:',
-  'settings:',
-  'whiteboard:',
-  'people:',
-  'calendars:',
-  'events:',
-  'google:',
-  'ics:',
-  'sync:',
-  'weather:',
-  'auth:',
-  'chores:',
-  'stars:',
-  'rewards:',
-  'lists:',
-  'listItems:',
-  'meals:',
-  'screensaver:',
-  'kiosk:',
-  'rss:',
-  'camera:',
-  'companion:',
-  'birdnet:'
-]
+import { ALLOWED_CHANNEL_PREFIXES } from '../shared/ipc/contract'
 const PUSH_PREFIX = 'push:'
 
 export interface OslBridge {
@@ -34,7 +9,7 @@ export interface OslBridge {
 
 const bridge: OslBridge = {
   invoke(channel, payload) {
-    if (!ALLOWED_INVOKE_PREFIXES.some((p) => channel.startsWith(p))) {
+    if (!ALLOWED_CHANNEL_PREFIXES.some((p) => channel.startsWith(p))) {
       return Promise.reject(new Error(`Blocked IPC channel: ${channel}`))
     }
     return ipcRenderer.invoke(channel, payload)

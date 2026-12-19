@@ -16,6 +16,7 @@ import {
   useWeather
 } from '../../api/hooks'
 import { useCalendarData } from '../calendar/useCalendarData'
+import { premierLeagueUpdateText } from './dailyBriefText'
 import { useKioskState } from '../../stores/kioskStore'
 import { useTimers } from '../../stores/timerStore'
 import { formatDuration } from '@shared/timer'
@@ -26,7 +27,7 @@ import { ZONE } from '../../stores/uiStore'
 import { formatTime, textOn } from '../../lib/format'
 import { AvatarFace } from '../../components/AvatarFace'
 import { occurrenceColor } from '../../lib/colors'
-import { CheckIcon } from '../../components/icons'
+import { PremierLeagueDialog } from './PremierLeagueDialog'
 
 export interface TileProps {
   tile: HomeTile
@@ -87,42 +88,59 @@ export function WeekAgendaTile({ compact }: TileProps) {
   const { byDay, peopleById, calendarsById } = useCalendarData(range)
   const { data: settings } = useSettings()
   const days = eachDay(range, ZONE)
+  const todayDate = today()
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <TileTitle>This week</TileTitle>
-      <div className="flex min-h-0 flex-col gap-1 overflow-hidden">
+      <div className="mb-2 flex shrink-0 items-baseline gap-2">
+        <span className="font-display text-lg font-semibold">This week</span>
+        <span className="text-sm font-bold text-ink-faint">
+          {days[0]?.toFormat('LLL d')} – {days[days.length - 1]?.toFormat('LLL d')}
+        </span>
+      </div>
+      <div className="home-week-grid grid min-h-0 flex-1 grid-cols-4 grid-rows-2 gap-2 overflow-hidden">
         {days.map((day) => {
           const key = day.toISODate()!
           const occs = byDay.get(key) ?? []
-          if (occs.length === 0) return null
+          const visible = occs.slice(0, compact ? 1 : 2)
           return (
-            <div key={key} className="flex items-start gap-2">
-              <span className="w-12 shrink-0 pt-0.5 text-xs font-extrabold text-ink-faint uppercase">
-                {key === today() ? 'Today' : day.toFormat('ccc d')}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                {occs.slice(0, compact ? 1 : 3).map((occ) => (
-                  <span key={occ.key} className="flex min-w-0 items-center gap-1.5">
-                    <span
-                      className="h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: occurrenceColor(occ, peopleById, calendarsById) }}
-                    />
-                    <span className={`truncate font-bold ${compact ? 'text-xs' : 'text-sm'}`}>{occ.title}</span>
-                    {!occ.allDay && (
-                      <span className="shrink-0 text-xs font-bold text-ink-faint">
-                        {formatTime(occ.start, settings?.timeFormat ?? '12h')}
-                      </span>
-                    )}
-                  </span>
-                ))}
-                {occs.length > (compact ? 1 : 3) && (
-                  <span className="text-xs font-extrabold text-ink-faint">+{occs.length - (compact ? 1 : 3)} more</span>
-                )}
-              </span>
+            <div key={key} className={`home-week-day flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border p-2 ${
+              key === todayDate ? 'home-week-day-today border-accent/40 bg-accent-soft/40' : 'border-line bg-paper/40'
+            }`}>
+              <div className="mb-1.5 flex shrink-0 items-baseline justify-between gap-1">
+                <span className={`truncate text-sm font-extrabold ${key === todayDate ? 'text-accent-deep' : 'text-ink'}`}>
+                  {key === todayDate ? 'Today' : day.toFormat('ccc')}
+                </span>
+                <span className={`shrink-0 text-xs font-bold ${key === todayDate ? 'text-accent-deep' : 'text-ink-faint'}`}>
+                  {day.day}
+                </span>
+              </div>
+              {visible.length === 0 ? (
+                <span className="mt-1 text-xs font-semibold text-ink-faint">Nothing planned</span>
+              ) : (
+                <div className="flex min-h-0 flex-col gap-1 overflow-hidden">
+                  {visible.map((occ) => {
+                    const color = occurrenceColor(occ, peopleById, calendarsById)
+                    return (
+                      <div
+                        key={occ.key}
+                        className="home-week-event min-w-0 overflow-hidden rounded-md px-1.5 py-1"
+                        style={{ backgroundColor: `color-mix(in srgb, ${color} 16%, var(--color-card))` }}
+                      >
+                        <div className="truncate text-xs font-extrabold">{occ.title}</div>
+                        <div className="truncate text-[11px] font-bold text-ink-soft">
+                          {occ.allDay ? 'All day' : formatTime(occ.start, settings?.timeFormat ?? '12h')}
+                        </div>
+                      </div>
+                    )
+                  })}
+                  {occs.length > visible.length && (
+                    <span className="shrink-0 text-xs font-extrabold text-ink-faint">+{occs.length - visible.length} more</span>
+                  )}
+                </div>
+              )}
             </div>
           )
         })}
-        {[...byDay.values()].every((v) => v.length === 0) && <Placeholder>A quiet week so far</Placeholder>}
       </div>
     </div>
   )
@@ -164,43 +182,26 @@ export function WeatherTile({ tile, compact }: TileProps) {
 export function ChoresProgressTile({ compact }: TileProps) {
   const { data: chores = [] } = useChoresDay(today())
   const { data: people = [] } = usePeople()
-  const withChores = people.filter((p) => chores.some((c) => c.personId === p.id))
+  const { data: balances = [] } = useBalances()
+  const shown = people.filter((p) => p.role === 'child' || chores.some((c) => c.personId === p.id))
   return (
-    <div className="flex h-full flex-col overflow-hidden">
-      <TileTitle>Chores today</TileTitle>
-      {withChores.length === 0 ? (
-        <Placeholder>No chores today</Placeholder>
-      ) : (
-        <div className="flex min-h-0 flex-1 flex-col justify-center gap-2 overflow-hidden">
-          {withChores.map((p) => {
-            const mine = chores.filter((c) => c.personId === p.id)
-            const done = mine.filter((c) => c.completed).length
-            const pct = mine.length === 0 ? 0 : Math.round((done / mine.length) * 100)
-            return (
-              <div key={p.id} className="flex items-center gap-2">
-                <span
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-extrabold"
-                  style={{ backgroundColor: p.color, color: textOn(p.color) }}
-                >
-                  <AvatarFace person={p} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  {!compact && <span className="block truncate text-xs font-bold">{p.name}</span>}
-                  <span className="block h-2.5 overflow-hidden rounded-full bg-paper-deep">
-                    <span
-                      className="block h-full rounded-full transition-all"
-                      style={{ width: `${pct}%`, backgroundColor: p.color }}
-                    />
-                  </span>
-                </span>
-                <span className="shrink-0 text-xs font-extrabold text-ink-soft">
-                  {done === mine.length ? <CheckIcon size={16} className="text-success" /> : `${done}/${mine.length}`}
-                </span>
-              </div>
-            )
-          })}
-        </div>
-      )}
+    <div className="home-chores">
+      <div className="home-panel-heading"><h2>Chores today</h2><span>{chores.filter((c) => c.completed).length} of {chores.length} done</span></div>
+      <div className={`home-person-list ${compact ? 'home-person-list-compact' : ''}`}>
+        {shown.map((person) => {
+          const mine = chores.filter((c) => c.personId === person.id)
+          const done = mine.filter((c) => c.completed).length
+          return <div className="home-person-card" key={person.id}>
+            <div className="home-person-top">
+              <span className="home-person-avatar" style={{ background: person.color }}><AvatarFace person={person} /></span>
+              <strong>{person.name}</strong><span className="home-star-badge">★ {balances.find((b) => b.personId === person.id)?.balance ?? 0}</span>
+            </div>
+            <div className="home-chore-progress"><span>{done} of {mine.length} done</span><span className="home-progress-track"><span style={{ width: `${mine.length ? done / mine.length * 100 : 0}%`, background: person.color }} /></span></div>
+
+          </div>
+        })}
+        {shown.length === 0 && <Placeholder>Add family members in Settings</Placeholder>}
+      </div>
     </div>
   )
 }
@@ -268,50 +269,31 @@ export function ListTile({ tile, compact }: TileProps) {
   )
 }
 
-function DailyBriefLine({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex min-h-0 items-baseline gap-1.5 leading-snug">
-      <span className="w-[4.4rem] shrink-0 text-[10px] font-extrabold text-ink-faint">{label}</span>
-      <span className="min-w-0 line-clamp-2 text-xs font-bold">{children}</span>
-    </div>
-  )
-}
-
 export function DailyBriefTile({ compact }: TileProps) {
   const date = today()
-  const { data: brief, isError } = useQuery({
-    queryKey: ['dailyBrief', date],
-    queryFn: () => ipcInvoke('dailyBrief:get', undefined),
-    refetchInterval: 15 * 60_000
+  const [leagueOpen, setLeagueOpen] = useState(false)
+  const [newsOpen, setNewsOpen] = useState(false)
+  const { data: brief, isPending, refetch, isFetching } = useQuery({
+    queryKey: ['dailyBrief', date], queryFn: () => ipcInvoke('dailyBrief:get', undefined), refetchInterval: 15 * 60_000
   })
-  const story = brief?.news?.title
-  const league = brief?.premierLeague?.title
   const joke = brief?.joke ?? jokeForDate(date)
   const word = brief?.word ?? wordForDate(date)
-
-  return (
-    <div className="flex h-full flex-col overflow-hidden">
-      <TileTitle>Daily brief</TileTitle>
-      <div className={`flex min-h-0 flex-1 flex-col ${compact ? 'gap-1' : 'gap-2'}`}>
-        {story && (
-          <div className={`min-h-0 border-l-[3px] border-accent pl-2 ${compact ? 'line-clamp-1 text-xs' : 'line-clamp-2 text-sm'} font-extrabold leading-snug`}>
-            {story}
-          </div>
-        )}
-        <div className="flex min-h-0 flex-col justify-center gap-1.5">
-          <DailyBriefLine label="Joke">
-            {joke.setup} {joke.punchline}
-          </DailyBriefLine>
-          <DailyBriefLine label="Word of day">
-            <strong>{word.word}:</strong> {word.definition}
-          </DailyBriefLine>
-          <DailyBriefLine label="Premier League">
-            {league ?? (isError ? 'No update available right now.' : 'Loading league news…')}
-          </DailyBriefLine>
+  return <>
+    <div className={`home-brief ${compact ? 'home-brief-compact' : ''}`}>
+      <div className="home-panel-heading"><h2>Daily brief</h2><span>{DateTime.fromISO(date).toFormat('ccc, LLL d')}</span></div>
+      <div className="home-brief-content">
+        <button type="button" className="home-brief-row home-brief-news" onClick={() => setNewsOpen(true)} aria-label="Open kid-safe news"><span className="home-brief-label">Kid-safe news</span><span className="home-brief-text">{brief?.news?.title ?? (isPending ? 'Loading today’s news…' : 'No news update available right now.')}</span></button>
+        <div className="home-brief-duo">
+          <div className="home-brief-row"><span className="home-brief-label">Joke of the day</span><span className="home-brief-text">{joke.setup} {joke.punchline}</span></div>
+          <div className="home-brief-row"><span className="home-brief-label">Word of the day</span><span className="home-brief-text"><strong>{word.word}</strong><br />{word.definition}</span></div>
         </div>
+        <button type="button" className="home-brief-row home-league" onClick={() => setLeagueOpen(true)} aria-label="Open Premier League scores and headlines"><span className="home-league-ball">⚽</span><span><span className="home-brief-label">Premier League</span><span className="home-brief-text">{premierLeagueUpdateText(brief?.premierLeague, isPending)}</span></span><span aria-hidden="true">›</span></button>
       </div>
+      <div className="home-brief-footer"><span>One small update for everyone</span><button type="button" disabled={isFetching} onClick={() => void refetch()}>{isFetching ? 'Refreshing…' : 'Refresh brief'}</button></div>
     </div>
-  )
+    {leagueOpen && <PremierLeagueDialog onClose={() => setLeagueOpen(false)} />}
+    {newsOpen && <PremierLeagueDialog topic="newsround" onClose={() => setNewsOpen(false)} />}
+  </>
 }
 
 export function ClockTile({ compact }: TileProps) {

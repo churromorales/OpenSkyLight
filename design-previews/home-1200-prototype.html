@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenSkyLight home — 1200 × 800 prototype</title>
+    <style>
+      @font-face {
+        font-family: Nunito;
+        src: url("../node_modules/@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2") format("woff2");
+        font-weight: 200 1000;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: Fraunces;
+        src: url("../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 900;
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: light;
+        --paper: #f2f5f4;
+        --card: #fff;
+        --ink: #454b50;
+        --soft: #67727a;
+        --muted: #89959a;
+        --line: #e1e7e9;
+        --blue: #3885a6;
+        --blue-soft: #e3f0f3;
+        --mint: #e3f1ec;
+        --rose: #f7e6e3;
+        --gold: #f5efd9;
+        --shadow: 0 5px 18px rgba(54, 72, 80, .09), 0 1px 3px rgba(54, 72, 80, .07);
+        font-family: Nunito, "Avenir Next", system-ui, sans-serif;
+        color: var(--ink);
+        background: var(--paper);
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 1000px; min-height: 700px; }
+      button { color: inherit; font: inherit; }
+      .app { display: grid; width: 100vw; height: 100vh; min-height: 700px; grid-template-columns: 78px minmax(0, 1fr); overflow: hidden; }
+
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 9px;
+        border-right: 1px solid var(--line);
+        background: #fbfcfc;
+        padding: 14px 9px 12px;
+      }
+      .brand {
+        display: grid;
+        height: 48px;
+        place-items: center;
+        margin-bottom: 7px;
+        color: var(--blue);
+      }
+      .brand svg { width: 31px; height: 31px; }
+      .nav-item {
+        display: flex;
+        min-height: 62px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        border: 0;
+        border-radius: 15px;
+        background: transparent;
+        color: var(--soft);
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .nav-item svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+      .nav-item.active { background: #e4f0f3; color: #2f7999; }
+      .side-spacer { flex: 1; }
+      .nav-item.sleep { min-height: 57px; color: #657e8b; }
+      .nav-item.settings { min-height: 57px; }
+
+      .main { display: flex; min-width: 0; flex-direction: column; padding: 0 20px 18px; }
+      .topbar {
+        display: flex;
+        min-height: 102px;
+        flex-wrap: wrap;
+        align-content: center;
+        align-items: center;
+        gap: 8px 18px;
+        border-bottom: 1px solid var(--line);
+        padding: 10px 2px 11px;
+      }
+      .date-clock { display: flex; align-items: center; gap: 14px; }
+      .day-date { min-width: 112px; }
+      .weekday { font-family: Fraunces, Georgia, serif; font-size: 24px; font-weight: 620; line-height: 1; }
+      .full-date { margin-top: 5px; color: var(--soft); font-size: 14px; font-weight: 700; }
+      .divider { width: 1px; height: 42px; background: var(--line); }
+      .clock { font-family: Fraunces, Georgia, serif; font-size: 31px; font-weight: 600; letter-spacing: -.04em; white-space: nowrap; }
+      .clock small { margin-left: 4px; color: var(--soft); font-family: Nunito, sans-serif; font-size: 14px; font-weight: 800; letter-spacing: 0; }
+      .weather { display: flex; align-items: center; gap: 7px; color: var(--soft); font-size: 15px; font-weight: 800; }
+      .weather b { color: var(--ink); font-size: 20px; }
+      .top-spacer { flex: 1; }
+      .view-tabs { display: flex; align-items: center; border-radius: 17px; background: #e9eef0; padding: 4px; }
+      .view-tabs button { min-width: 54px; border: 0; border-radius: 13px; background: transparent; padding: 9px 12px; color: var(--soft); cursor: pointer; font-size: 14px; font-weight: 850; }
+      .view-tabs button.selected { background: white; color: var(--blue); box-shadow: 0 1px 4px #33495518; }
+      .family-filter { display: flex; width: 100%; align-items: center; gap: 9px; }
+      .person-chip { display: flex; min-height: 38px; align-items: center; gap: 8px; border: 1px solid #dbe5e7; border-radius: 999px; background: #fff; padding: 3px 12px 3px 4px; color: #45535a; font-size: 13px; font-weight: 850; }
+      .avatar { display: grid; width: 29px; height: 29px; flex: 0 0 auto; place-items: center; border-radius: 50%; font-size: 19px; }
+      .avatar.ojas { background: #e2d3de; }
+      .avatar.uma { background: #c0dfdc; }
+      .today-hint { margin-left: auto; color: var(--muted); font-size: 12px; font-weight: 800; }
+
+      .dashboard {
+        display: grid;
+        min-height: 0;
+        flex: 1;
+        grid-template-columns: minmax(0, 1.48fr) minmax(365px, .92fr);
+        gap: 15px;
+        padding-top: 15px;
+      }
+      .panel {
+        min-width: 0;
+        border: 1px solid rgba(221, 229, 231, .9);
+        border-radius: 20px;
+        background: var(--card);
+        box-shadow: var(--shadow);
+      }
+      .calendar-panel { display: flex; min-height: 0; flex-direction: column; padding: 17px 17px 15px; }
+      .panel-heading { display: flex; min-height: 40px; align-items: center; gap: 9px; }
+      .panel-title { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 22px; font-weight: 620; letter-spacing: -.02em; }
+      .subtle { color: var(--muted); font-size: 13px; font-weight: 750; }
+      .heading-spacer { flex: 1; }
+      .round-button { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: white; color: var(--soft); cursor: pointer; font-size: 20px; line-height: 1; }
+      .week-label { min-width: 112px; color: var(--soft); font-size: 13px; font-weight: 850; text-align: center; }
+      .week-grid { display: grid; min-height: 0; flex: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 10px; padding-top: 11px; }
+      .day-card { display: flex; min-width: 0; flex-direction: column; border: 1px solid #e8edef; border-radius: 15px; background: #fcfdfd; padding: 11px 10px; }
+      .day-card.today { border-color: #bdd9e2; background: #f3f9fa; }
+      .day-head { display: flex; min-height: 38px; align-items: flex-start; justify-content: space-between; gap: 4px; }
+      .day-name { font-size: 14px; font-weight: 900; }
+      .day-number { margin-top: 1px; color: var(--soft); font-size: 13px; font-weight: 750; }
+      .event-count { color: var(--muted); font-size: 11px; font-weight: 800; white-space: nowrap; }
+      .event-stack { display: flex; min-height: 0; flex-direction: column; gap: 6px; }
+      .event-pill { border-radius: 8px; background: #f5e3e1; padding: 6px 7px; }
+      .event-pill.blue { background: #e3f0f2; }
+      .event-pill.gold { background: #f6f0dd; }
+      .event-title { overflow: hidden; font-size: 13px; font-weight: 850; text-overflow: ellipsis; white-space: nowrap; }
+      .event-time { margin-top: 2px; color: #67747a; font-size: 11px; font-weight: 750; }
+      .empty-day { margin-top: 7px; color: #a3adaf; font-size: 12px; font-weight: 750; }
+      .calendar-foot { display: flex; min-height: 30px; align-items: end; justify-content: space-between; padding-top: 8px; color: var(--muted); font-size: 12px; font-weight: 750; }
+      .calendar-foot span:last-child { color: var(--blue); }
+
+      .right-column { display: grid; min-height: 0; grid-template-rows: minmax(248px, .88fr) minmax(0, 1.12fr); gap: 15px; }
+      .chores-panel { display: flex; min-height: 0; flex-direction: column; padding: 16px 17px; }
+      .chores-title { display: flex; align-items: baseline; gap: 9px; }
+      .chores-title .panel-title { font-size: 21px; }
+      .due-today { color: var(--muted); font-size: 12px; font-weight: 750; }
+      .person-list { display: grid; min-height: 0; flex: 1; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 13px; }
+      .person-card { display: flex; min-width: 0; flex-direction: column; border-radius: 15px; background: #f7f9f8; padding: 11px; }
+      .person-top { display: flex; min-width: 0; align-items: center; gap: 7px; }
+      .person-top .avatar { width: 32px; height: 32px; font-size: 21px; }
+      .person-name { min-width: 0; flex: 1; overflow: hidden; font-size: 15px; font-weight: 900; text-overflow: ellipsis; white-space: nowrap; }
+      .stars { flex: 0 0 auto; border-radius: 999px; background: var(--gold); padding: 4px 7px; color: #76643c; font-size: 12px; font-weight: 900; white-space: nowrap; }
+      .chore-progress { display: flex; align-items: center; gap: 6px; margin: 10px 0 8px; color: var(--soft); font-size: 12px; font-weight: 800; }
+      .progress-track { height: 6px; flex: 1; overflow: hidden; border-radius: 8px; background: #e4e9e9; }
+      .progress-fill { width: 50%; height: 100%; border-radius: inherit; background: #88b9a1; }
+      .task-list { display: flex; flex-direction: column; gap: 6px; }
+      .task-row { display: flex; min-width: 0; align-items: center; gap: 6px; color: #526067; font-size: 12px; font-weight: 760; }
+      .check { display: grid; width: 17px; height: 17px; flex: 0 0 auto; place-items: center; border: 1px solid #cbd6d6; border-radius: 5px; background: white; color: #fff; font-size: 11px; }
+      .check.done { border-color: #78a78f; background: #78a78f; }
+      .task-row span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .up-for-grabs { display: flex; align-items: center; gap: 7px; margin-top: 11px; border-top: 1px solid #e8eded; padding-top: 9px; color: var(--blue); font-size: 12px; font-weight: 850; }
+      .up-for-grabs b { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: var(--blue-soft); font-size: 15px; }
+
+      .brief-panel { display: flex; min-height: 0; flex-direction: column; padding: 16px 17px 13px; }
+      .brief-heading { display: flex; align-items: baseline; gap: 8px; }
+      .brief-heading .panel-title { font-size: 21px; }
+      .brief-date { color: var(--muted); font-size: 12px; font-weight: 750; }
+      .brief-content { display: grid; min-height: 0; flex: 1; grid-template-rows: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, .72fr); gap: 8px; padding-top: 11px; }
+      .brief-row { display: flex; min-height: 0; flex-direction: column; justify-content: center; border-radius: 13px; background: #f7f9f8; padding: 9px 11px; }
+      .brief-row.news { border-left: 4px solid #83b8a4; background: #f0f7f3; }
+      .brief-label { margin-bottom: 3px; color: #819095; font-size: 11px; font-weight: 900; letter-spacing: .045em; text-transform: uppercase; }
+      .brief-text { display: -webkit-box; overflow: hidden; color: #3e4a50; font-size: 15px; font-weight: 800; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+      .brief-row.news .brief-text { font-size: 16px; font-weight: 900; }
+      .brief-duo { display: grid; min-height: 0; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .brief-duo .brief-row { padding: 8px 9px; }
+      .brief-duo .brief-text { font-size: 13px; }
+      .brief-word { color: #6d5e37; }
+      .league { display: flex; min-width: 0; flex-direction: row; align-items: center; gap: 10px; background: #eef4ef; }
+      .league-ball { display: grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: #dcebe1; font-size: 19px; }
+      .league-copy { min-width: 0; }
+      .league-copy .brief-label { margin-bottom: 1px; }
+      .league-copy .brief-text { font-size: 13px; }
+      .brief-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 8px; color: var(--muted); font-size: 11px; font-weight: 750; }
+      .brief-footer button { border: 0; background: none; color: var(--blue); cursor: pointer; font: inherit; font-weight: 900; }
+
+      .sleep-overlay { position: fixed; z-index: 5; display: none; inset: 0; place-items: center; background: #182326; color: #edf4f3; cursor: pointer; }
+      .sleep-overlay.visible { display: grid; }
+      .sleep-message { color: #cedbdc; font-size: 16px; font-weight: 700; text-align: center; }
+      .sleep-message strong { display: block; margin-bottom: 8px; color: #fff; font-family: Fraunces, Georgia, serif; font-size: 34px; font-weight: 600; }
+
+      @media (max-width: 1090px) {
+        .main { padding-right: 12px; padding-left: 12px; }
+        .dashboard { grid-template-columns: minmax(0, 1.3fr) minmax(340px, .9fr); gap: 10px; }
+        .right-column { gap: 10px; }
+        .calendar-panel, .chores-panel, .brief-panel { padding-right: 12px; padding-left: 12px; }
+        .week-grid { gap: 7px; }
+        .day-card { padding: 8px 7px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand" aria-label="OpenSkyLight">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2" aria-hidden="true">
+            <circle cx="16" cy="16" r="5" fill="currentColor" stroke="none" />
+            <path d="M16 2v4M16 26v4M2 16h4M26 16h4M6.1 6.1 9 9m14 14 2.9 2.9m0-19.8L23 9M9 23l-2.9 2.9" />
+          </svg>
+        </div>
+        <button class="nav-item active" type="button" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3z" /></svg>
+          Home
+        </button>
+        <button class="nav-item" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4m10-4v4M3 10h18" /></svg>
+          Calendar
+        </button>
+        <button class="nav-item" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /><path d="M21 12a9 9 0 1 1-5.6-8.3" /></svg>
+          Chores
+        </button>
+        <button class="nav-item" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8m-8 4h8m-8 4h5" /></svg>
+          Lists
+        </button>
+        <div class="side-spacer"></div>
+        <button class="nav-item sleep" id="sleepButton" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 15.5A8 8 0 0 1 8.5 4.4 8 8 0 1 0 19.5 15.5Z" /><path d="m17 3 .8 1.8L20 5.5l-2.2.7L17 8l-.8-1.8-2.2-.7 2.2-.7z" /></svg>
+          Sleep
+        </button>
+        <button class="nav-item settings" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z" transform="translate(-1 -1)" /></svg>
+          Settings
+        </button>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="date-clock">
+            <div class="day-date">
+              <div class="weekday">Friday</div>
+              <div class="full-date">December 18</div>
+            </div>
+            <div class="divider"></div>
+            <div class="clock">4:02<small>pm</small></div>
+            <div class="divider"></div>
+            <div class="weather"><span aria-hidden="true">☁️</span><b>56°</b></div>
+          </div>
+          <div class="top-spacer"></div>
+          <nav class="view-tabs" aria-label="Calendar view">
+            <button type="button">Day</button>
+            <button class="selected" type="button">Week</button>
+            <button type="button">Month</button>
+            <button type="button">Agenda</button>
+          </nav>
+          <div class="family-filter">
+            <div class="person-chip"><span class="avatar ojas">🧑🏻</span> Ojas</div>
+            <div class="person-chip"><span class="avatar uma">👧🏻</span> Uma</div>
+            <span class="today-hint">A little look at the week ahead</span>
+          </div>
+        </header>
+
+        <section class="dashboard" aria-label="Family home">
+          <section class="panel calendar-panel" aria-label="This week calendar">
+            <div class="panel-heading">
+              <h1 class="panel-title">This week</h1>
+              <span class="subtle">7 days at a glance</span>
+              <span class="heading-spacer"></span>
+              <button class="round-button" type="button" aria-label="Previous week">‹</button>
+              <span class="week-label">Dec 14 – 20</span>
+              <button class="round-button" type="button" aria-label="Next week">›</button>
+            </div>
+            <div class="week-grid">
+              <article class="day-card today">
+                <div class="day-head"><div><div class="day-name">Today</div><div class="day-number">Fri 18</div></div><span class="event-count">1 event</span></div>
+                <div class="event-stack">
+                  <div class="event-pill blue"><div class="event-title">Trumpet & piano</div><div class="event-time">5:00 pm</div></div>
+                </div>
+              </article>
+              <article class="day-card">
+                <div class="day-head"><div><div class="day-name">Sat</div><div class="day-number">19</div></div><span class="event-count">2 events</span></div>
+                <div class="event-stack">
+                  <div class="event-pill"><div class="event-title">Winter break</div><div class="event-time">No school</div></div>
+                  <div class="event-pill gold"><div class="event-title">Drop off Chase</div><div class="event-time">5:00 pm</div></div>
+                </div>
+              </article>
+              <article class="day-card">
+                <div class="day-head"><div><div class="day-name">Sun</div><div class="day-number">20</div></div><span class="event-count">1 event</span></div>
+                <div class="event-stack"><div class="event-pill"><div class="event-title">Winter break</div><div class="event-time">All day</div></div></div>
+              </article>
+              <article class="day-card">
+                <div class="day-head"><div><div class="day-name">Mon</div><div class="day-number">21</div></div><span class="event-count">2 events</span></div>
+                <div class="event-stack">
+                  <div class="event-pill"><div class="event-title">Winter break</div><div class="event-time">No school</div></div>
+                  <div class="event-pill blue"><div class="event-title">Kumon</div><div class="event-time">6:00 pm</div></div>
+                </div>
+              </article>
+              <article class="day-card">
+                <div class="day-head"><div><div class="day-name">Tue</div><div class="day-number">22</div></div><span class="event-count">1 event</span></div>
+                <div class="event-stack"><div class="event-pill"><div class="event-title">Winter break</div><div class="event-time">No school</div></div></div>
+              </article>
+              <article class="day-card">
+                <div class="day-head"><div><div class="day-name">Wed</div><div class="day-number">23</div></div><span class="event-count">2 events</span></div>
+                <div class="event-stack">
+                  <div class="event-pill"><div class="event-title">Winter break</div><div class="event-time">No school</div></div>
+                  <div class="event-pill gold"><div class="event-title">Schoolmates</div><div class="event-time">3:00 pm</div></div>
+                </div>
+              </article>
+              <article class="day-card">
+                <div class="day-head"><div><div class="day-name">Thu</div><div class="day-number">24</div></div><span class="event-count">2 events</span></div>
+                <div class="event-stack">
+                  <div class="event-pill"><div class="event-title">Winter break</div><div class="event-time">No school</div></div>
+                  <div class="event-pill blue"><div class="event-title">Kumon</div><div class="event-time">6:00 pm</div></div>
+                </div>
+              </article>
+            </div>
+            <div class="calendar-foot"><span>Tap a day to open its full schedule</span><span>● Today's events</span></div>
+          </section>
+
+          <div class="right-column">
+            <section class="panel chores-panel" aria-label="Chores today and star balances">
+              <div class="chores-title"><h2 class="panel-title">Chores today</h2><span class="due-today">2 of 4 done</span></div>
+              <div class="person-list">
+                <article class="person-card">
+                  <div class="person-top"><span class="avatar ojas">🧑🏻</span><span class="person-name">Ojas</span><span class="stars">★ 123</span></div>
+                  <div class="chore-progress"><span>1 of 2 done</span><span class="progress-track"><span class="progress-fill"></span></span></div>
+                  <div class="task-list">
+                    <div class="task-row"><span class="check done">✓</span><span>Feed the cat</span></div>
+                    <div class="task-row"><span class="check"></span><span>Clear the table</span></div>
+                  </div>
+                </article>
+                <article class="person-card">
+                  <div class="person-top"><span class="avatar uma">👧🏻</span><span class="person-name">Uma</span><span class="stars">★ 178</span></div>
+                  <div class="chore-progress"><span>1 of 2 done</span><span class="progress-track"><span class="progress-fill" style="width:50%;background:#7db4b1"></span></span></div>
+                  <div class="task-list">
+                    <div class="task-row"><span class="check done">✓</span><span>Put books away</span></div>
+                    <div class="task-row"><span class="check"></span><span>Water the plants</span></div>
+                  </div>
+                </article>
+              </div>
+              <div class="up-for-grabs"><b>＋</b> One chore is up for grabs</div>
+            </section>
+
+            <section class="panel brief-panel" aria-label="Daily brief">
+              <div class="brief-heading"><h2 class="panel-title">Daily brief</h2><span class="brief-date">Friday, Dec 18</span></div>
+              <div class="brief-content">
+                <article class="brief-row news">
+                  <div class="brief-label">Kid-safe news</div>
+                  <div class="brief-text">A new coral nursery is helping reefs grow back along the coast</div>
+                </article>
+                <div class="brief-duo">
+                  <article class="brief-row">
+                    <div class="brief-label">Joke of the day</div>
+                    <div class="brief-text">What do you call a happy cowboy? A jolly rancher.</div>
+                  </article>
+                  <article class="brief-row">
+                    <div class="brief-label">Word of the day</div>
+                    <div class="brief-text brief-word"><strong>Observe</strong><br />Look closely and notice details.</div>
+                  </article>
+                </div>
+                <article class="brief-row league">
+                  <span class="league-ball" aria-hidden="true">⚽</span>
+                  <span class="league-copy"><span class="brief-label">Premier League</span><span class="brief-text">Arsenal stay top after a 2–0 win over Brighton.</span></span>
+                </article>
+              </div>
+              <div class="brief-footer"><span>One small update for everyone</span><button type="button">Refresh brief</button></div>
+            </section>
+          </div>
+        </section>
+      </main>
+      <div class="sleep-overlay" id="sleepOverlay" role="button" tabindex="0" aria-label="Wake the display">
+        <div class="sleep-message"><strong>Display asleep</strong>Tap anywhere to wake</div>
+      </div>
+    </div>
+    <script>
+      const sleepButton = document.querySelector('#sleepButton')
+      const sleepOverlay = document.querySelector('#sleepOverlay')
+      const toggleSleep = () => sleepOverlay.classList.toggle('visible')
+      sleepButton.addEventListener('click', toggleSleep)
+      sleepOverlay.addEventListener('click', toggleSleep)
+      sleepOverlay.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') toggleSleep()
+      })
+    </script>
+  </body>
+</html>

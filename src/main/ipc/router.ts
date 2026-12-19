@@ -30,6 +30,8 @@ import type { BirdNetService } from '../services/birdnetService'
 import type { CompanionServer } from '../companion/companionServer'
 import type { GooglePhotosService } from '../services/googlePhotosService'
 import type { DailyBriefService } from '../services/dailyBriefService'
+import type { createPremierLeagueService } from '../services/premierLeagueService'
+import { getNewsArticle } from '../services/newsArticle'
 
 export interface Services {
   settings: SettingsService
@@ -55,6 +57,7 @@ export interface Services {
   companion: CompanionServer
   googlePhotos: GooglePhotosService
   dailyBrief: DailyBriefService
+  premierLeague: ReturnType<typeof createPremierLeagueService>
 }
 
 /**
@@ -301,6 +304,8 @@ export function buildChannelTable(services: Services): ChannelTable {
 
   handle('rss:getFeed', s.rssFeedSchema, (req) => services.rss.getFeed(req.feedId))
   handle('dailyBrief:get', null, () => services.dailyBrief.get())
+  handle('dailyBrief:premierLeague', null, () => services.premierLeague.get())
+  handle('dailyBrief:article', s.newsArticleSchema, (req) => getNewsArticle(req.url))
 
   handle('birdnet:getDetections', s.birdnetUrlSchema, (req) => services.birdnet.getDetections(req.url))
 
@@ -322,6 +327,8 @@ export function buildChannelTable(services: Services): ChannelTable {
   handle('screensaver:googlePhotosDisconnect', null, () => services.googlePhotos.disconnect())
   handle('screensaver:googlePhotosRefresh', null, () => services.googlePhotos.refresh())
   handle('kiosk:previewScreensaver', null, () => services.kiosk.previewScreensaver())
+  handle('kiosk:sleepNow', null, () => services.kiosk.sleepNow())
+  handle('kiosk:wake', null, () => services.kiosk.wake())
   handle('kiosk:activity', null, () => services.kiosk.reportActivity())
 
   handle('companion:getStatus', null, () => services.companion.getStatus())

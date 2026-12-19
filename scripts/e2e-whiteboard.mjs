@@ -121,7 +121,7 @@ try {
   assert.equal(document.strokes.length, 6, 'drawing continues after a cancelled touch and pen input')
 
   await customize(page, false)
-  await page.locator('[data-tile-type="todayEvents"]').waitFor()
+  await page.locator('[data-tile-type="weekAgenda"]').waitFor()
   assert.deepEqual((await invoke(page, 'settings:getAll')).homeLayout, layout)
   await customize(page, true)
   await page.getByLabel('Whiteboard drawing surface').waitFor()

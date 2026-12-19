@@ -34,9 +34,9 @@ export const TILE_REGISTRY: Record<HomeTileType, TileMeta> = {
   },
   weekAgenda: {
     label: 'This week',
-    description: 'A compact 7-day agenda',
+    description: 'A compact 7-day calendar',
     component: WeekAgendaTile,
-    navTarget: 'agenda'
+    navTarget: 'week'
   },
   weather: {
     label: 'Weather',

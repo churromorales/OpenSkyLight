@@ -35,8 +35,9 @@ export default function App() {
     if (!settings || bootApplied.current) return
     bootApplied.current = true
     const state = useUi.getState()
-    if (settings.defaultView !== state.view && state.view === 'home') {
-      state.setView(settings.defaultView)
+    const defaultView = settings.defaultView === 'month' ? 'week' : settings.defaultView
+    if (defaultView !== state.view && state.view === 'home') {
+      state.setView(defaultView)
     }
     requestAnimationFrame(() => setReady(true))
   }, [settings])

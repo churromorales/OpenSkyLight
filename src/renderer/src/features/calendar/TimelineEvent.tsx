@@ -43,7 +43,7 @@ export function TimelineEvent({
       title={`${occurrence.title}${allDay ? ' · All day' : ` · ${time}`}${assigned.length ? ` · ${assigned.map((person) => person.name).join(', ')}` : ''}`}
       onClick={(event) => { event.stopPropagation(); onClick() }}
       className={`calendar-event ${allDay ? 'calendar-event-all-day' : 'calendar-event-timed'}`}
-      style={{ ...style, background: calendarEventFill(occurrence, color, people), borderLeftColor: color }}
+      style={{ ...style, background: calendarEventFill(occurrence, color, people) }}
     >
       <span className={`font-extrabold ${short ? 'line-clamp-2 text-[14px] leading-[17px]' : 'line-clamp-3 text-[16px] leading-5'}`} style={{ overflowWrap: 'anywhere' }}>
         {occurrence.title}

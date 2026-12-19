@@ -24,6 +24,15 @@ const premierLeague: NewsFeedDto = {
 describe('daily brief service', () => {
   afterEach(() => vi.useRealTimers())
 
+  it('skips Watch Newsround programme links in favor of a news article', async () => {
+    const article = { title: 'Tiny footprints reveal dormice habitats', link: 'https://www.bbc.co.uk/newsround/articles/abc', publishedAt: null }
+    const rss = { getFeed: vi.fn(async () => ({ ...newsround, items: [
+      { title: 'Watch Newsround', link: 'https://www.bbc.co.uk/newsround/news/watch_newsround', publishedAt: null },
+      article
+    ] })) } as unknown as RssService
+    expect((await createDailyBriefService(rss).get()).news).toEqual(article)
+  })
+
   it('returns the first kid-safe and Premier League stories with the local daily joke and word', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-12-16T12:00:00.000Z'))

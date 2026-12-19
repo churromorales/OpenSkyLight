@@ -36,14 +36,11 @@ export const TILE_SPECS: Record<HomeTileType, TileSpec> = {
   timer: { minW: 3, minH: 2, defaultW: 4, defaultH: 3, allowMultiple: false, configKeys: [] }
 }
 
-/** Tiles the full 12x6 grid with no gaps. Clock/weather tiles are NOT placed by
- * default — the header already shows both — but stay in the Add Tile sheet. */
+/** Calendar fills the left two thirds; chores and the daily brief share the right. */
 export const DEFAULT_HOME_LAYOUT: HomeTile[] = [
-  { id: 'default-todayEvents', type: 'todayEvents', x: 0, y: 0, w: 4, h: 6 },
-  { id: 'default-weekAgenda', type: 'weekAgenda', x: 4, y: 0, w: 4, h: 6 },
-  { id: 'default-dailyBrief', type: 'dailyBrief', x: 8, y: 0, w: 4, h: 2 },
-  { id: 'default-choresProgress', type: 'choresProgress', x: 8, y: 2, w: 4, h: 2 },
-  { id: 'default-starBalances', type: 'starBalances', x: 8, y: 4, w: 4, h: 2 }
+  { id: 'default-weekAgenda', type: 'weekAgenda', x: 0, y: 0, w: 8, h: 6 },
+  { id: 'default-choresProgress', type: 'choresProgress', x: 8, y: 0, w: 4, h: 2 },
+  { id: 'default-dailyBrief', type: 'dailyBrief', x: 8, y: 2, w: 4, h: 4 }
 ]
 
 export interface Rect {
@@ -89,13 +86,20 @@ function isUnchangedPreviousDefaultLayout(raw: unknown[]): boolean {
     return entry?.type === type && entry.x === x && entry.y === y && entry.w === w && entry.h === h
   }
   const brief = entries.find((entry) => entry.id === 'default-meals' || entry.id === 'default-dailyBrief')
-  return entries.length === 5 &&
+  const currentDefault = entries.length === 5 &&
+    matches('default-todayEvents', 'todayEvents', 0, 0, 4, 6) &&
+    matches('default-weekAgenda', 'weekAgenda', 4, 0, 4, 6) &&
+    matches('default-dailyBrief', 'dailyBrief', 8, 0, 4, 2) &&
+    matches('default-choresProgress', 'choresProgress', 8, 2, 4, 2) &&
+    matches('default-starBalances', 'starBalances', 8, 4, 4, 2)
+  const earlierDefault = entries.length === 5 &&
     matches('default-todayEvents', 'todayEvents', 0, 0, 4, 6) &&
     matches('default-weekAgenda', 'weekAgenda', 4, 0, 5, 6) &&
     (brief?.type === 'meals' || brief?.type === 'dailyBrief') &&
     brief.x === 9 && brief.y === 0 && brief.w === 3 && brief.h === 2 &&
     matches('default-choresProgress', 'choresProgress', 9, 2, 3, 2) &&
     matches('default-starBalances', 'starBalances', 9, 4, 3, 2)
+  return currentDefault || earlierDefault
 }
 
 /**

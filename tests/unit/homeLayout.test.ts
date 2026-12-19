@@ -49,7 +49,7 @@ describe('findFreeSpot', () => {
   })
   it('finds the hole left by a removed tile', () => {
     const layout = DEFAULT_HOME_LAYOUT.filter((t) => t.type !== 'dailyBrief')
-    expect(findFreeSpot(layout, 2, 2)).toEqual({ x: 8, y: 0 })
+    expect(findFreeSpot(layout, 2, 2)).toEqual({ x: 8, y: 2 })
   })
 })
 
@@ -71,7 +71,21 @@ describe('sanitizeLayout', () => {
       { id: 'old-meals', type: 'dailyBrief', x: 9, y: 0, w: 3, h: 2 }
     ])
   })
-  it('updates the untouched default layout to equal-width columns', () => {
+  it('migrates the current untouched five-tile layout to the approved dashboard', () => {
+    const result = sanitizeLayout([
+      { id: 'default-todayEvents', type: 'todayEvents', x: 0, y: 0, w: 4, h: 6 },
+      { id: 'default-weekAgenda', type: 'weekAgenda', x: 4, y: 0, w: 4, h: 6 },
+      { id: 'default-dailyBrief', type: 'dailyBrief', x: 8, y: 0, w: 4, h: 2 },
+      { id: 'default-choresProgress', type: 'choresProgress', x: 8, y: 2, w: 4, h: 2 },
+      { id: 'default-starBalances', type: 'starBalances', x: 8, y: 4, w: 4, h: 2 }
+    ])
+    expect(result).toEqual([
+      { id: 'default-weekAgenda', type: 'weekAgenda', x: 0, y: 0, w: 8, h: 6 },
+      { id: 'default-choresProgress', type: 'choresProgress', x: 8, y: 0, w: 4, h: 2 },
+      { id: 'default-dailyBrief', type: 'dailyBrief', x: 8, y: 2, w: 4, h: 4 }
+    ])
+  })
+  it('migrates the earlier five-tile default layout', () => {
     const result = sanitizeLayout([
       { id: 'default-todayEvents', type: 'todayEvents', x: 0, y: 0, w: 4, h: 6 },
       { id: 'default-weekAgenda', type: 'weekAgenda', x: 4, y: 0, w: 5, h: 6 },
@@ -80,7 +94,13 @@ describe('sanitizeLayout', () => {
       { id: 'default-starBalances', type: 'starBalances', x: 9, y: 4, w: 3, h: 2 }
     ])
     expect(result).toEqual(DEFAULT_HOME_LAYOUT)
-    expect(new Set(result.map((tile) => tile.w))).toEqual(new Set([4]))
+  })
+  it('uses the compact week, chores, and brief arrangement by default', () => {
+    expect(DEFAULT_HOME_LAYOUT).toEqual([
+      { id: 'default-weekAgenda', type: 'weekAgenda', x: 0, y: 0, w: 8, h: 6 },
+      { id: 'default-choresProgress', type: 'choresProgress', x: 8, y: 0, w: 4, h: 2 },
+      { id: 'default-dailyBrief', type: 'dailyBrief', x: 8, y: 2, w: 4, h: 4 }
+    ])
   })
   it('drops junk entries and unknown types', () => {
     const result = sanitizeLayout([{}, 42, 'x', { id: 'z', type: 'nonsense', x: 0, y: 0, w: 2, h: 2 }])

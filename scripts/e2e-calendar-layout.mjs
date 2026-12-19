@@ -18,7 +18,7 @@ try {
   await page.setViewportSize({ width: 1920, height: 1080 })
   const { zone } = await invoke(page, 'app:getInfo')
   const monday = DateTime.now().setZone(zone).startOf('week')
-  await invoke(page, 'settings:set', { patch: { theme: 'light', weekStartsOn: 1 } })
+  await invoke(page, 'settings:set', { patch: { theme: 'light', weekStartsOn: 1, defaultView: 'month' } })
   const avatar = {
     character: 'cat', bodyColor: '#b8a3ef', hair: 'curls', hairColor: '#6d3f2b',
     outfit: 'hoodie', outfitColor: '#818cf8', hat: 'none', glasses: 'none', decoration: 'stars', expression: 'smile'
@@ -43,10 +43,58 @@ try {
     title: 'Family camping trip', calendarId: calendar.id, personIds: [], allDay: true, tz: zone,
     start: monday.toUTC().toISO(), end: monday.plus({ days: 2 }).toUTC().toISO()
   })
+  await page.reload()
+  await page.waitForSelector('[data-time-grid]', { timeout: 10000 })
+  assert.equal(await page.locator('[data-calendar-day]').count(), 7, 'a saved Month default opens the Week view')
   await page.getByRole('button', { name: 'Week', exact: true }).click()
+  assert.equal(await page.getByRole('button', { name: 'Month', exact: true }).count(), 0, 'Month is removed from the calendar view selector')
   await page.locator('[data-calendar-event]').first().waitFor()
   await page.waitForFunction(() => getComputedStyle(document.querySelector('.calendar-time-column')).backgroundSize.includes('120px'))
   assert.equal(await page.locator('[data-calendar-day]').count(), 7)
+  const calendarScroller = page.locator('[data-time-grid]')
+  const touchAction = await calendarScroller.evaluate((element) => getComputedStyle(element).touchAction)
+  assert.equal(touchAction, 'pan-y', `touches anywhere on the calendar should pan vertically, got ${touchAction}`)
+  const touchSession = await page.context().newCDPSession(page)
+  const scrollBounds = await calendarScroller.boundingBox()
+  assert.ok(scrollBounds)
+  const touchX = scrollBounds.x + scrollBounds.width * 0.65
+  const touchY = scrollBounds.y + scrollBounds.height * 0.65
+  await touchSession.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 })
+  await calendarScroller.evaluate((element) => { element.scrollTop = 400 })
+  const beforeTouchDrag = await calendarScroller.evaluate((element) => element.scrollTop)
+  await touchSession.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: touchX, y: touchY }] })
+  await touchSession.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: touchX, y: touchY - 180 }] })
+  await touchSession.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await page.waitForFunction((before) => document.querySelector('[data-time-grid]').scrollTop > before + 80, beforeTouchDrag)
+  const afterUpwardDrag = await calendarScroller.evaluate((element) => element.scrollTop)
+  await touchSession.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: touchX, y: touchY }] })
+  await touchSession.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: touchX, y: touchY + 140 }] })
+  await touchSession.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await page.waitForFunction((before) => document.querySelector('[data-time-grid]').scrollTop < before - 60, afterUpwardDrag)
+  const firstWeekdayBeforeSwipe = await page.locator('[data-calendar-day]').first().getAttribute('data-calendar-day')
+  await touchSession.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: touchX, y: touchY }] })
+  await touchSession.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: touchX - 180, y: touchY }] })
+  await touchSession.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await page.waitForFunction(
+    (before) => document.querySelector('[data-calendar-day]')?.getAttribute('data-calendar-day') !== before,
+    firstWeekdayBeforeSwipe
+  )
+  const firstWeekdayAfterSwipe = await page.locator('[data-calendar-day]').first().getAttribute('data-calendar-day')
+  assert.equal(
+    firstWeekdayAfterSwipe,
+    DateTime.fromISO(firstWeekdayBeforeSwipe).plus({ weeks: 1 }).toISODate(),
+    'swiping left anywhere on the calendar advances one week'
+  )
+  await touchSession.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: touchX, y: touchY }] })
+  await touchSession.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: touchX + 180, y: touchY }] })
+  await touchSession.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await page.waitForFunction(
+    (date) => document.querySelector('[data-calendar-day]')?.getAttribute('data-calendar-day') === date,
+    firstWeekdayBeforeSwipe
+  )
+  await touchSession.send('Emulation.setTouchEmulationEnabled', { enabled: false })
+  await touchSession.detach()
+  await page.waitForTimeout(450) // allow the drag click-suppression window to expire
   const coffeeCard = page.locator(`[data-calendar-event="${coffee.id}"]`)
   const pianoCard = page.locator(`[data-calendar-event="${piano.id}"]`)
   const firstBox = await coffeeCard.boundingBox()
@@ -95,7 +143,7 @@ try {
   await page.waitForFunction(() => document.documentElement.classList.contains('dark'))
   await page.screenshot({ path: 'shots/calendar-dark.png', animations: 'disabled', scale: 'css' })
   assert.deepEqual(errors, [])
-  console.log('PASS calendar layout: 1080p touch sizing, overlaps, pastel colors, filtering, editing, timed creation, responsive layout, and dark mode')
+  console.log('PASS calendar layout: 1080p touch sizing and drag navigation, overlaps, pastel colors, filtering, editing, timed creation, responsive layout, and dark mode')
 } finally {
   await running?.app.close()
   cleanupUserData(userData)

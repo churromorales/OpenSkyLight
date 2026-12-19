@@ -28,6 +28,7 @@ import { createKiosk } from './kiosk/kiosk'
 import { createUpdater } from './updater'
 import { createRssService } from './services/rssService'
 import { createDailyBriefService } from './services/dailyBriefService'
+import { createPremierLeagueService } from './services/premierLeagueService'
 import { createCameraService } from './services/cameraService'
 import { createBirdNetService } from './services/birdnetService'
 import { createGoogleAuth } from './sync/googleAuth'
@@ -121,6 +122,7 @@ if (!gotLock) {
       updater,
       rss: rssService,
       dailyBrief: createDailyBriefService(rssService),
+      premierLeague: createPremierLeagueService(rssService),
       camera: cameraService,
       birdnet: createBirdNetService(),
       companion,

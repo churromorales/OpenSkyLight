@@ -22,7 +22,9 @@ async function launch() {
     env: { ...process.env, OSL_USER_DATA: userData }
   })
   const page = await app.firstWindow()
-  await page.waitForSelector('[data-tile-type="todayEvents"]', { timeout: 15000 }) // home is the boot view
+  await page.waitForSelector('[data-tile-type="weekAgenda"]', { timeout: 15000 }) // home is the boot view
+  const todayTitle = await page.getByText('Today', { exact: true }).evaluate((element) => getComputedStyle(element).fontSize)
+  if (Number.parseFloat(todayTitle) < 14) throw new Error(`home tile text should be at least 14px: ${todayTitle}`)
   return { app, page }
 }
 
@@ -56,28 +58,35 @@ async function dragTo(page, fromX, fromY, toX, toY) {
     await page.getByLabel('Customize home screen').click()
     await page.waitForSelector('text=Done', { timeout: 5000 })
 
-    // remove Daily Brief + chores tiles, opening a 3x4 hole at (9,0)
+    // remove the two right-column cards, then add a star balance tile
     await page.getByLabel('Remove Daily brief').click()
     await page.getByLabel('Remove Chores progress').click()
     await page.waitForSelector('[data-tile-type="dailyBrief"]', { state: 'detached', timeout: 5000 })
+    await page.getByRole('button', { name: 'Add tile' }).click()
+    await page.getByRole('button', { name: /Star balances/ }).click()
+    await page.waitForSelector('[data-tile-type="starBalances"]', { timeout: 5000 })
+    await page.waitForTimeout(300) // let the grid settle after the tile picker closes
 
-    // drag the stars tile (3x2 at 9,4) into the hole at (9,0)
+    // drag the new stars tile across the open right-hand column
     const { cellCenter, cellH } = await cellMath(page)
-    const from = cellCenter(9, 4, 3, 2)
-    const to = cellCenter(9, 0, 3, 2)
+    const initialStarBox = await page.locator('[data-tile-type="starBalances"]').boundingBox()
+    const from = { x: initialStarBox.x + 18, y: initialStarBox.y + 18 }
+    const toCenter = cellCenter(10, 0, 2, 2)
+    const fromCenter = cellCenter(8, 0, 2, 2)
+    const to = { x: from.x + toCenter.x - fromCenter.x, y: from.y }
     await dragTo(page, from.x, from.y, to.x, to.y)
-    const movedBox = await page.locator('[data-tile-id="default-starBalances"]').boundingBox()
-    const expected = cellCenter(9, 0, 3, 2)
+    const starTile = page.locator('[data-tile-type="starBalances"]')
+    const movedBox = await starTile.boundingBox()
+    const expected = cellCenter(10, 0, 2, 2)
     if (Math.abs(movedBox.y + movedBox.height / 2 - expected.y) > cellH / 2) {
       throw new Error(`drag failed: tile center ${movedBox.y + movedBox.height / 2} vs expected ${expected.y}`)
     }
 
-    // resize it one cell taller via the corner grip (it sits at the right
-    // edge, so growing wider would be out of bounds)
+    // resize it one cell taller via the corner grip
     const heightBefore = movedBox.height
-    const grip = await page.locator('[data-tile-id="default-starBalances"] [data-resize-handle]').boundingBox()
+    const grip = await starTile.locator('[data-resize-handle]').boundingBox()
     await dragTo(page, grip.x + grip.width / 2, grip.y + grip.height / 2, grip.x + grip.width / 2, grip.y + grip.height / 2 + cellH + GAP)
-    const heightAfter = (await page.locator('[data-tile-id="default-starBalances"]').boundingBox()).height
+    const heightAfter = (await starTile.boundingBox()).height
     if (heightAfter - heightBefore < cellH * 0.6) {
       throw new Error(`resize failed: height ${heightBefore} -> ${heightAfter}`)
     }
@@ -106,8 +115,8 @@ async function dragTo(page, fromX, fromY, toX, toY) {
       const res = await window.osl.invoke('settings:getAll', undefined)
       return res.data.homeLayout
     })
-    const stars = layout.find((t) => t.id === 'default-starBalances')
-    if (!stars || stars.x !== 8 || stars.y !== 0 || stars.w !== 4 || stars.h !== 3) {
+    const stars = layout.find((t) => t.type === 'starBalances')
+    if (!stars || stars.x !== 10 || stars.y !== 0 || stars.w !== 2 || stars.h !== 3) {
       throw new Error(`persisted stars tile wrong: ${JSON.stringify(stars)}`)
     }
     if (layout.some((t) => t.type === 'meals')) throw new Error('legacy meals tile came back')
@@ -115,7 +124,7 @@ async function dragTo(page, fromX, fromY, toX, toY) {
     if (!layout.some((t) => t.type === 'photo')) throw new Error('added photo tile missing')
     if ((await page.locator('[data-tile-type="meals"]').count()) !== 0) throw new Error('meals tile rendered')
     await page.waitForSelector('[data-tile-type="photo"]', { timeout: 5000 })
-    console.log('HOME E2E PASS: default boot, remove/drag/resize/add all persisted across relaunch')
+    console.log('HOME E2E PASS: readable new dashboard, remove/add/drag/resize and persistence across relaunch')
   } finally {
     await app.close()
     rmSync(userData, { recursive: true, force: true })

@@ -1,6 +1,6 @@
 import { memo, useMemo, useRef, useState } from 'react'
 import type { HomeTile } from '@shared/types'
-import { sanitizeLayout } from '@shared/home'
+import { DEFAULT_HOME_LAYOUT, sanitizeLayout } from '@shared/home'
 import { useAuthMutations, useAuthStatus, useSettings, useSettingsMutation } from '../../api/hooks'
 import { useUi } from '../../stores/uiStore'
 import { BigButton, Toggle } from '../../components/ui'
@@ -28,6 +28,9 @@ export function HomeView() {
   const [addOpen, setAddOpen] = useState(false)
   const editing = draft !== null
   const effective = draft ?? layout
+  const defaultDashboard = !editing && effective.length === DEFAULT_HOME_LAYOUT.length && DEFAULT_HOME_LAYOUT.every(
+    (expected) => effective.some((tile) => tile.id === expected.id && tile.type === expected.type && tile.x === expected.x && tile.y === expected.y && tile.w === expected.w && tile.h === expected.h)
+  )
   const showWhiteboard = editing ? draftWhiteboard : settings?.whiteboardEnabled === true
 
   const { data: auth } = useAuthStatus()
@@ -80,7 +83,7 @@ export function HomeView() {
   return (
     <div className="relative flex h-full flex-col px-6 pb-6">
       {/* in edit mode the grid shrinks to keep the bottom row clear of the floating chrome bar */}
-      <div ref={containerRef} className={`relative min-h-0 flex-1 ${editing ? 'mb-40 md:mb-24' : ''}`} data-home-grid>
+      <div ref={containerRef} className={`relative min-h-0 flex-1 ${editing ? 'mb-40 md:mb-24' : ''}`} data-home-grid data-default-dashboard={defaultDashboard ? 'true' : undefined}>
         {/* nothing renders until settings load (the fallback default layout must
             never be mistaken for the user's) and the grid is measured */}
         {settings != null &&
@@ -91,15 +94,30 @@ export function HomeView() {
           const isActive = grid.activeTileId === tile.id
           if (!editing) {
             const navTarget = TILE_REGISTRY[tile.type].navTarget
+            if (!navTarget) {
+              return (
+                <div
+                  key={tile.id}
+                  data-tile-id={tile.id}
+                  data-tile-type={tile.type}
+                  data-tile-compact={compact ? 'true' : 'false'}
+                  style={grid.tileStyle(tile)}
+                  className="animate-rise overflow-hidden rounded-card bg-card p-4 shadow-card"
+                >
+                  <TileBody tile={tile} compact={compact} />
+                </div>
+              )
+            }
             return (
               <button
                 key={tile.id}
                 type="button"
                 data-tile-id={tile.id}
                 data-tile-type={tile.type}
+                data-tile-compact={compact ? 'true' : 'false'}
                 style={grid.tileStyle(tile)}
-                onClick={() => navTarget && setView(navTarget)}
-                className={`animate-rise rounded-card bg-card p-4 text-left shadow-card ${navTarget ? 'pressable' : 'cursor-default'} overflow-hidden`}
+                onClick={() => setView(navTarget)}
+                className="animate-rise pressable overflow-hidden rounded-card bg-card p-4 text-left shadow-card"
               >
                 <TileBody tile={tile} compact={compact} />
               </button>
@@ -110,6 +128,7 @@ export function HomeView() {
               key={tile.id}
               data-tile-id={tile.id}
               data-tile-type={tile.type}
+              data-tile-compact={compact ? 'true' : 'false'}
               style={{ ...grid.tileStyle(tile), touchAction: 'none' }}
               {...grid.tileHandlers(tile.id)}
               className={`rounded-card bg-card p-4 shadow-card select-none ${

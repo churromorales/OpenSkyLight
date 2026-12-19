@@ -1,6 +1,7 @@
 import type { WhiteboardDocument } from '../whiteboard'
 import type { GooglePhotosStatus } from '../googlePhotos'
 import type { DailyBriefDto } from '../dailyBrief'
+import type { PremierLeagueDetails } from '../premierLeague'
 import type {
   AppSettings,
   CalendarCreateInput,
@@ -141,6 +142,8 @@ export type IpcContract = {
     }
   }
   'dailyBrief:get': { req: void; res: DailyBriefDto }
+  'dailyBrief:premierLeague': { req: void; res: PremierLeagueDetails }
+  'dailyBrief:article': { req: { url: string }; res: { paragraphs: string[]; source: string } }
 
   'birdnet:getDetections': {
     req: { url: string }
@@ -187,6 +190,8 @@ export type IpcContract = {
   'screensaver:googlePhotosDisconnect': { req: void; res: GooglePhotosStatus }
   'screensaver:googlePhotosRefresh': { req: void; res: GooglePhotosStatus }
   'kiosk:previewScreensaver': { req: void; res: void }
+  'kiosk:sleepNow': { req: void; res: void }
+  'kiosk:wake': { req: void; res: void }
   /** Renderer-reported user activity (throttled); drives idle detection on Linux. */
   'kiosk:activity': { req: void; res: void }
 
@@ -228,6 +233,7 @@ export type IpcRes<K extends IpcChannel> = IpcContract[K]['res']
 export const ALLOWED_CHANNEL_PREFIXES = [
   'app:',
   'settings:',
+  'whiteboard:',
   'people:',
   'calendars:',
   'events:',
@@ -245,6 +251,7 @@ export const ALLOWED_CHANNEL_PREFIXES = [
   'screensaver:',
   'kiosk:',
   'rss:',
+  'dailyBrief:',
   'camera:',
   'companion:',
   'birdnet:'

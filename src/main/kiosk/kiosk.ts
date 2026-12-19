@@ -25,6 +25,7 @@ export function createKiosk(deps: {
   let sleepTimer: NodeJS.Timeout | null = null
   let screensaverOn = false
   let sleeping = false
+  let manualSleep = false
   let blockerId: number | null = null
   // Linux: powerMonitor.getSystemIdleTime is unreliable (Wayland, some X11 setups), so the
   // renderer reports pointer/touch/key activity and idle time is measured from that.
@@ -144,6 +145,19 @@ export function createKiosk(deps: {
     }
   }
 
+  function sleepNow(): void {
+    manualSleep = true
+    setSleeping(true)
+  }
+
+  function wake(): void {
+    if (!manualSleep) return
+    manualSleep = false
+    const s = settings.getAll().sleep
+    const now = DateTime.now()
+    setSleeping(s.enabled && isInSleepWindow(now.hour * 60 + now.minute, s.start, s.end))
+  }
+
   /** Used by the settings "Preview" button. */
   function previewScreensaver(): void {
     broadcast('push:kioskIdle', { state: 'screensaver' })
@@ -161,6 +175,7 @@ export function createKiosk(deps: {
     }, IDLE_POLL_MS)
 
     sleepTimer = setInterval(() => {
+      if (manualSleep) return
       const s = settings.getAll().sleep
       if (!s.enabled) {
         setSleeping(false)
@@ -189,7 +204,7 @@ export function createKiosk(deps: {
     return stored
   }
 
-  return { start, stop, listPhotos, pickFolder, previewScreensaver, setLaunchOnStartup, getLaunchOnStartup, reportActivity }
+  return { start, stop, listPhotos, pickFolder, previewScreensaver, sleepNow, wake, setLaunchOnStartup, getLaunchOnStartup, reportActivity }
 }
 
 export type Kiosk = ReturnType<typeof createKiosk>
